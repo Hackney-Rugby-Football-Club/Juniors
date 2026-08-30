@@ -1,39 +1,68 @@
-# Bring a Friend — Hackney RFC Girls Rugby Tracker
+# Hackney RFC — Junior Recruitment Tools
 
-A single-page tool for tracking U11/U12 girls' recruitment prospects, built to satisfy the Bring a Friend tracker requirement in the Development Plan.
+Static web tools supporting the Junior Recruitment Plan 2026/27. No build step, no
+dependencies, no server. Each page is a single self-contained HTML file.
 
-## What it is
+**Live site:** https://HACKNEY-ORG.github.io/Recruitment-tracker/
 
-- One file: `index.html`. No build step, no server, no dependencies.
-- Data is stored **only in the browser it's used in** (localStorage) — nothing is sent anywhere.
-- Uses **initials only** for both referrer and prospect, with a soft warning if you accidentally type something that looks like a full name.
-- Tracks the funnel: Logged → Contacted → Invited → Attended → Joined, shown as live counts at the top.
-- CSV export button for sharing a snapshot at committee meetings or with Steve.
+## Pages
 
-## Hosting on GitHub Pages
+| File | Tool | Used by |
+|---|---|---|
+| `index.html` | Landing page linking both tools | Everyone |
+| `bring-a-friend.html` | Prospect tracker — logs friends brought by players and parents, from first contact to joining | Team managers, parents |
+| `team-points.html` | Team points and recruitment tracker — squad numbers, new players, volunteers, bin checks, values points, live ladder | Team managers, Club Safeguarding Officer, Chair of Juniors |
 
-1. Create a new GitHub repository (can be private or public — private is fine since GitHub Pages works on private repos with a paid plan; on a free personal account it will be public unless you're on GitHub Pro/Team/Enterprise).
-2. Upload `index.html` to the root of the repo (or to a folder, e.g. `/tracker`).
-3. In the repo, go to **Settings → Pages**.
-4. Under **Build and deployment**, set Source to **Deploy from a branch**, branch `main`, folder `/ (root)` (or `/tracker` if you used a subfolder).
-5. Save. GitHub will give you a URL like `https://<your-username>.github.io/<repo-name>/`.
-6. Share that link with parents and coaches — it works on phone, tablet, or laptop.
+## Data handling
 
-## Important limitation to know about
+Both tools store data in the browser's local storage, on the device being used.
 
-**Data does not sync between devices or browsers.** Because this stores data in localStorage with no backend, each parent/coach using it on their own phone will see their own separate tracker, not a shared one.
+- Nothing is sent to a server. There is no database and no account.
+- Data is **not shared between managers or devices**. A manager updating on a phone
+  will not see those entries on a laptop.
+- Clearing browser data, or using private browsing, loses the entries.
+- **The exported file is the record copy.** Managers export at the end of each month
+  and send the file to the Chair of Juniors, who holds the consolidated position.
 
-This matches the "low-friction, parent-owned" design intent from the original tracker document, but it means:
+Bring a Friend holds initials only for prospects who are not yet members — no full
+names, no contact details. Team Points holds the names of registered players, who are
+already recorded in GMS and Teamo.
 
-- If you want one shared, club-wide view (e.g. for the Team Manager to see everyone's prospects), the **Team Manager should be the single person who enters all data**, using the WhatsApp/in-person updates from parents as the source.
-- Alternatively, use the **Export CSV** button regularly and combine exports from multiple devices manually.
-- If a genuinely shared, multi-device tracker becomes necessary later, that requires a small backend (e.g. Google Sheets via Apps Script, Firebase, or Supabase) — a meaningfully bigger build than this. Worth revisiting after the September–October trial period if single-owner entry proves too much of a bottleneck.
+## Age grades in Team Points 2026/27
 
-## Safeguarding note
+U7, U8, U9, U10, U11 Mixed · U12 Girls · U12, U13, U14, U15, U16 Boys.
 
-Per the original tracker document, this tool deliberately:
-- Never stores full names, only initials
-- Never stores phone numbers, emails, or addresses
-- Has no login, no account system, no external data transmission
+No U6 age grade and no Colts side this season. The Colts entry is retained in the code
+in `team-points.html` (`dormant:true`, no numbers) so the team can be switched back on
+without rebuilding: set `dormant:false` and enter `start`, `target` and `girlsTarget`.
 
-Still worth a quick sign-off from Mary Impey (Safeguarding Lead) before parents start using it, consistent with the original recommendation.
+Start-of-season numbers are pre-populated from the Teamo export of August 2026 and
+assume every 2025/26 player rolls up one age grade and re-registers. Team managers
+confirm the real figure in September.
+
+## Scoring rules
+
+Taken from the club scoring sheet without amendment.
+
+- **Playing numbers at start of season** — 5 points for a squad above 25, plus 1 point
+  for every player above 25.
+- **New players joined** — U7 to U11: 1 point per boy, 5 points per girl. U12 and above:
+  3 points per boy, 5 points per girl. The player must be registered on GMS and Teamo
+  and be paying subs or holding a bursary.
+- **Volunteers** — 5 points for a team manager plus 3 or more coaches. 5 points for a
+  committee member. 1 point per volunteer helping on club days, cafe and similar.
+- **Team bins** — 1 point each month for all equipment retained in the bin with the
+  correct number of balls, bibs and other kit.
+- **Values** — points awarded each month by the Club Safeguarding Officer for anyone
+  living the club values.
+
+## Editing
+
+Open the HTML file and edit directly. Team definitions, targets and scoring rules are
+in the `Reference data` and `Scoring` blocks near the top of the script in
+`team-points.html`. Committing to `main` republishes the site within a minute or two.
+
+---
+
+Hackney Rugby Football Club Ltd (06917207) · Registered Charity 1131238 ·
+Spring Hill, London E5 9BL
