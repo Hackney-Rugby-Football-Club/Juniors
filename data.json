@@ -238,9 +238,9 @@
         "other": 0,
         "tm": 1,
         "coaches": 4,
-        "firstAid": 1,
-        "faNonCoach": 0,
-        "otherVols": 0,
+        "firstAid": 3,
+        "faNonCoach": 2,
+        "otherVols": 2,
         "committee": 0
       },
       "u13": {
@@ -260,9 +260,9 @@
         "other": 0,
         "tm": 0,
         "coaches": 4,
-        "firstAid": 2,
-        "faNonCoach": 0,
-        "otherVols": 0,
+        "firstAid": 4,
+        "faNonCoach": 2,
+        "otherVols": 2,
         "committee": 1
       },
       "u15": {
