@@ -9,7 +9,7 @@ There is no manual entry by team managers.
 
 | File | Purpose |
 |---|---|
-| `index.html` | Dashboard: points ladder, % to target, squads and volunteers |
+| `index.html` | Hackney RFC Dashboard: Team Table, Squads & volunteers, Scoring rules & data |
 | `data.json` | Published figures (aggregated counts per team — no names or personal data) |
 | `team-points.html` | Redirect to `index.html` for old links |
 
@@ -18,7 +18,7 @@ If `data.json` is absent, the page shows the built-in August 2026 start-of-seaso
 ## Updating the figures (Chair of Juniors)
 
 1. Export member data from Teamo (CSV or Excel).
-2. Open `https://hackney-rugby-football-club.github.io/Juniors/?admin` → **Rules & data**.
+2. Open `https://hackney-rugby-football-club.github.io/Juniors/?admin` → **Scoring rules & data**.
 3. Choose **Start of season** (August export, tick *Roll up one age grade*) or **Latest in-season export**.
 4. **Import Teamo file**. Check the import report — especially *Groups not matched to a team*.
 5. **Download data.json**, then upload it to this repository (Add file → Upload files → Commit).
@@ -26,16 +26,17 @@ If `data.json` is absent, the page shows the built-in August 2026 start-of-seaso
 
 Never commit a Teamo CSV to this repository. It is public and the CSV contains personal data.
 
-## Scoring (Teamo-measurable categories)
+## Scoring
 
-- **Playing numbers** — 5 points for a start-of-season squad above 25, plus 1 per player above 25.
-- **New players** — U7–U11: 1 pt per boy, 5 per girl. U12+: 3 pts per boy, 5 per girl.
-  Net increase per team since the start-of-season export.
-- **Volunteers** — 1 point per volunteer: anyone with a staff role on the team in Teamo, counted once per person.
-- **Players per coach** — total players ÷ coaches (Squads & volunteers tab).
+- **New player points** — U6–U11: 1 pt per new boy, 3 pts per new girl. U12+: 3 pts per new player.
+  Net increase per team and gender since the start-of-season export.
+- **Volunteers** — 1 pt per volunteer with a staff role on the team in Teamo, counted once, on their home team.
+- **Coaching ratio** — 5 pts when players per coach meets the RFU recommended minimum adult:child ratio
+  (RFU Safeguarding Policy): 1:6 U6–U7 (under 7), 1:8 U8–U9 (aged 7–8), 1:10 U10+ (aged 9+).
+- **First aid** — 2 pts when the team has at least one first aider who is not one of its coaches.
+- **Committee** — 2 pts per committee member (Junior Committee, Senior Committee, Exec, Trustees) to their home team:
+  their volunteer home team, else their child's team (youngest child's team if more than one).
 - **% to target** — current players ÷ squad target; girls % uses the girls target.
-
-Team bins, values points, committee member and club-day volunteer points are not scored.
 
 ## Import rules (Teamo export format)
 
@@ -48,7 +49,7 @@ Team bins, values points, committee member and club-day volunteer points are not
   In `First Aiders` → also counted as a first aider. One role per person per team.
 - Volunteers on more than one age-grade team count once, on their home team: a team where they coach, preferring their
   own child's team (from Teamo relationship text); otherwise the first listed, flagged in the import report.
-- Exceptions (`HOME_TEAM_EXCEPTIONS` in `index.html`) override the rule. Currently: Mary Impey → U6 team manager (CSO); Connor Linskey → U7 coach.
+- Exceptions (`HOME_TEAM_EXCEPTIONS` in `index.html`) override the rule. Currently: Mary Impey → U7 team manager (non-CSO role); Connor Linskey → U7 coach; Alison Quinn → not counted; Aileen Brennan → committee role not counted.
 - Relationship text (`Father of … (U9 Mixed)`) and `- Club Teamo Admin` are ignored.
 - Dual registrations are counted once per team.
 - Roll-up (pre-season exports): U6→U7 … U10→U11, U11 Mixed boys→U12 Boys, U11 Mixed girls and U12girls→U12 Girls,
@@ -59,3 +60,5 @@ one U9 player confirmed as male by the Chair of Juniors; one adult in U8 is excl
 U6 Mixed is shown with no squad or girls target and is excluded from % to target.
 
 Team targets and Teamo name mappings are in the `TEAMS` block at the top of the script in `index.html`.
+
+Rule amendments are logged in `RULE_CHANGES` in `index.html` and shown on the Scoring rules & data tab.

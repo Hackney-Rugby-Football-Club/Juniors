@@ -104,7 +104,7 @@
     <nav id="nav">
       <button data-view="ladder" aria-current="true">Team Table</button>
       <button data-view="squads">Squads &amp; volunteers</button>
-      <button data-view="rules">Rules &amp; data</button>
+      <button data-view="rules">Scoring rules &amp; data</button>
     </nav>
   </div>
 </header>
@@ -122,36 +122,54 @@
 /* ------------------------------------------------------------------ */
 /* Reference data                                                      */
 /* ------------------------------------------------------------------ */
-// band: 'minis' = U7-U11 (boy 1 pt), 'youth' = U12 and above (boy 3 pts). Girls always 5 pts.
+// band: 'minis' = U6-U11 (new boy 1 pt, new girl 3 pts), 'youth' = U12 and above (3 pts per new player).
+// ratio: RFU recommended minimum adult:child ratio (RFU Safeguarding Policy): 1:6 under 7, 1:8 aged 7-8, 1:10 aged 9+.
 // teamo: lower-case, space-free Teamo team names that map to this team.
 // prev:  2025/26 Teamo team(s) that roll up into this team (used for pre-season exports).
 const TEAMS = [
   // U6: no targets set for 2026/27. Shown for numbers and volunteers; excluded from % to target.
-  {id:'u6',   name:'U6 Mixed',  band:'minis', target:null, girlsTarget:null, teamo:['u6mixed'], prev:[]},
-  {id:'u7',   name:'U7 Mixed',  band:'minis', target:30, girlsTarget:10, teamo:['u7mixed'],  prev:['u6mixed']},
-  {id:'u8',   name:'U8 Mixed',  band:'minis', target:30, girlsTarget:10, teamo:['u8mixed'],  prev:['u7mixed']},
-  {id:'u9',   name:'U9 Mixed',  band:'minis', target:30, girlsTarget:10, teamo:['u9mixed'],  prev:['u8mixed']},
-  {id:'u10',  name:'U10 Mixed', band:'minis', target:30, girlsTarget:10, teamo:['u10mixed'], prev:['u9mixed']},
-  {id:'u11',  name:'U11 Mixed', band:'minis', target:30, girlsTarget:10, teamo:['u11mixed'], prev:['u10mixed']},
-  {id:'u12g', name:'U12 Girls', band:'youth', target:25, girlsTarget:25, teamo:['u12girls'], prev:['u12girls','u11mixed:girl']},
-  {id:'u12',  name:'U12 Boys',  band:'youth', target:30, girlsTarget:null, teamo:['u12boys'], prev:['u11mixed:boy']},
-  {id:'u13',  name:'U13 Boys',  band:'youth', target:30, girlsTarget:null, teamo:['u13boys'], prev:['u12boys']},
-  {id:'u14',  name:'U14 Boys',  band:'youth', target:30, girlsTarget:null, teamo:['u14boys'], prev:['u13boys']},
-  {id:'u15',  name:'U15 Boys',  band:'youth', target:25, girlsTarget:null, teamo:['u15boys'], prev:['u14boys']},
-  {id:'u16',  name:'U16 Boys',  band:'youth', target:25, girlsTarget:null, teamo:['u16boys'], prev:['u15boys']},
+  {id:'u6',   name:'U6 Mixed',  band:'minis', ratio:6, target:null, girlsTarget:null, teamo:['u6mixed'], prev:[]},
+  {id:'u7',   name:'U7 Mixed',  band:'minis', ratio:6, target:30, girlsTarget:10, teamo:['u7mixed'],  prev:['u6mixed']},
+  {id:'u8',   name:'U8 Mixed',  band:'minis', ratio:8, target:30, girlsTarget:10, teamo:['u8mixed'],  prev:['u7mixed']},
+  {id:'u9',   name:'U9 Mixed',  band:'minis', ratio:8, target:30, girlsTarget:10, teamo:['u9mixed'],  prev:['u8mixed']},
+  {id:'u10',  name:'U10 Mixed', band:'minis', ratio:10, target:30, girlsTarget:10, teamo:['u10mixed'], prev:['u9mixed']},
+  {id:'u11',  name:'U11 Mixed', band:'minis', ratio:10, target:30, girlsTarget:10, teamo:['u11mixed'], prev:['u10mixed']},
+  {id:'u12g', name:'U12 Girls', band:'youth', ratio:10, target:25, girlsTarget:25, teamo:['u12girls'], prev:['u12girls','u11mixed:girl']},
+  {id:'u12',  name:'U12 Boys',  band:'youth', ratio:10, target:30, girlsTarget:null, teamo:['u12boys'], prev:['u11mixed:boy']},
+  {id:'u13',  name:'U13 Boys',  band:'youth', ratio:10, target:30, girlsTarget:null, teamo:['u13boys'], prev:['u12boys']},
+  {id:'u14',  name:'U14 Boys',  band:'youth', ratio:10, target:30, girlsTarget:null, teamo:['u14boys'], prev:['u13boys']},
+  {id:'u15',  name:'U15 Boys',  band:'youth', ratio:10, target:25, girlsTarget:null, teamo:['u15boys'], prev:['u14boys']},
+  {id:'u16',  name:'U16 Boys',  band:'youth', ratio:10, target:25, girlsTarget:null, teamo:['u16boys'], prev:['u15boys']},
   // No Colts side in 2026/27. Set dormant:false and a target to switch back on.
-  {id:'colts',name:'Colts',     band:'youth', target:null, girlsTarget:null, teamo:['colts'], prev:['u16boys'], dormant:true},
+  {id:'colts',name:'Colts',     band:'youth', ratio:10, target:null, girlsTarget:null, teamo:['colts'], prev:['u16boys'], dormant:true},
 ];
 const ACTIVE = TEAMS.filter(t => !t.dormant);
+
+// Amendments to the scoring rules, newest first. Shown on the Scoring rules & data tab.
+const RULE_CHANGES = [
+  ['30/11/2026', 'Where a volunteer or committee member has children in more than one team, the youngest age grade is their home team.'],
+  ['30/11/2026', 'Mary Impey counted as U7 team manager (her non-CSO role). Aileen Brennan\'s committee role not counted (no junior home team).'],
+  ['30/11/2026', 'Committee points added: 2 points per committee member to their home team (volunteer home team, else child\'s team).'],
+  ['30/11/2026', 'Alison Quinn removed as a U10 coach (Teamo listing in error).'],
+  ['30/11/2026', 'Scoring replaced: new player points (U6–U11 1 per boy, 3 per girl; U12+ 3 per player), 1 point per volunteer, 5 points for meeting the RFU coaching ratio, 2 points for a non-coaching first aider. Squad-size points removed.'],
+  ['30/11/2026', 'Supporter, CSO and Club Chair team access excluded from volunteer counts.'],
+  ['30/11/2026', 'Volunteers on more than one team counted once, on their home team. Exceptions: Mary Impey, Connor Linskey.'],
+  ['30/11/2026', 'U6 Mixed added with no squad or girls target; excluded from % to target.'],
+  ['30/11/2026', 'Start of season set to the Teamo export of 24/09/2026.'],
+  ['30/11/2026', 'Team bin checks, values points, committee member and club-day volunteer points removed. All figures from Teamo exports; no manual entry.'],
+];
 
 // Volunteers on more than one age-grade team count once, on their HOME team. The importer picks it:
 //   1. a team where they hold a Coach role, else any team they are staff on;
 //   2. among those, a team their own child plays in (from Teamo's "Father of X (U10 Mixed)" text);
-//   3. if still more than one, the first listed, flagged in the import report.
-// Exceptions below override the rule. Matched on first + last name.
+//   3. if still more than one, the youngest age grade.
+// Exceptions below override the rule. Matched on first + last name. team:null = not counted as a volunteer;
+// noCommittee = committee role not counted.
 const HOME_TEAM_EXCEPTIONS = [
-  {name:'Mary Impey', team:'u6', role:'tm', reason:'Club Safeguarding Officer; volunteers as U6 team manager only'},
+  {name:'Mary Impey', team:'u7', role:'tm', reason:'Club Safeguarding Officer; counted where her non-CSO role is: U7 team manager'},
   {name:'Connor Linskey', team:'u7', role:'coaches', reason:'Coaches U7 and U11; home team set by Chair of Juniors'},
+  {name:'Alison Quinn', team:null, reason:'Not a U10 coach; listed in Teamo in error. Not counted as a volunteer'},
+  {name:'Aileen Brennan', noCommittee:true, reason:'No junior home team; committee role not counted'},
 ];
 
 // Start-of-season default: Teamo export, August 2026 (memberData-1787222521408.csv),
@@ -195,7 +213,7 @@ async function loadData(){
 }
 
 function normalise(d){
-  const blank = () => ({boys:0, girls:0, other:0, tm:0, coaches:0, firstAid:0, otherVols:0});
+  const blank = () => ({boys:0, girls:0, other:0, tm:0, coaches:0, firstAid:0, faNonCoach:0, otherVols:0, committee:0});
   const fix = snap => {
     if(!snap) return null;
     const teams = {};
@@ -221,23 +239,25 @@ function teamFigures(t){
   const volKnown = (DATA.current && DATA.current.hasVolunteers) || DATA.baseline.hasVolunteers;
   const hasG = x => x.boys + x.girls > 0;
   const genderKnown = hasG(b) && hasG(c);
-  const boyPts = t.band === 'minis' ? 1 : 3;
   // Where gender is missing for this team, new players are scored at the boy rate on total change.
   const newBoys  = genderKnown ? Math.max(0, c.boys  - b.boys)  : Math.max(0, players(c) - players(b));
   const newGirls = genderKnown ? Math.max(0, c.girls - b.girls) : 0;
+  const ratioNow = volSrc.coaches > 0 ? players(c) / volSrc.coaches : null;
   const pts = {
-    playing:  playingPoints(players(b)),
-    recruits: newBoys * boyPts + newGirls * 5,
+    recruits: t.band === 'minis' ? newBoys * 1 + newGirls * 3 : (newBoys + newGirls) * 3,
     vols:     volKnown ? volCount(volSrc) : 0,
+    ratio:    volKnown && ratioNow !== null && ratioNow <= t.ratio ? 5 : 0,
+    firstAid: volKnown && volSrc.faNonCoach > 0 ? 2 : 0,
+    committee: volKnown ? 2 * (volSrc.committee || 0) : 0,
   };
-  pts.total = pts.playing + pts.recruits + pts.vols;
+  pts.total = pts.recruits + pts.vols + pts.ratio + pts.firstAid + pts.committee;
   return {
     start: b, now: c, vol: volSrc, volKnown,
     startTotal: players(b), nowTotal: players(c),
     newBoys, newGirls, pts,
     pct: t.target ? players(c) / t.target * 100 : null,
     girlsPct: t.girlsTarget && hasG(c) ? c.girls / t.girlsTarget * 100 : null,
-    genderKnown,
+    genderKnown, ratioNow,
   };
 }
 
@@ -258,17 +278,18 @@ function bar(value, target, cls){
 
 function asAt(){
   const s = DATA.current || DATA.baseline;
-  return `${esc(s.source)}${s.date ? ' · ' + esc(new Date(s.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})) : ''}`;
+  return `Teamo export ${s.date ? esc(fmtDate(s.date)) : ''}`;
 }
 
 function renderBanner(){
   let h = '';
-  if(localPreview) h += `<div class="banner local"><b>Local preview.</b> This view shows an import held in this browser only. Download <code>data.json</code> from Rules &amp; data and upload it to the repository to publish it.</div>`;
+  if(localPreview) h += `<div class="banner local"><b>Local preview.</b> This view shows an import held in this browser only. Download <code>data.json</code> from Scoring rules &amp; data and upload it to the repository to publish it.</div>`;
   el('banner').innerHTML = h;
   const s = DATA.current || DATA.baseline;
   el('lastUpdated').textContent = s.date ? 'LAST UPDATED ' + fmtDate(s.date).toUpperCase() : '';
 }
-const fmtDate = d => new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const fmtDate = d => new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'});
+const sinceLabel = () => 'Sept 2026';
 
 function render(){
   renderBanner();
@@ -292,10 +313,10 @@ function renderLadder(){
 
   el('view').innerHTML = `
     <div class="kpi">
-      <div><b>${nowAll}</b><span>Players now</span><small>Start of season ${tot(r=>r.f.startTotal)}</small></div>
+      <div><b>${nowAll}</b><span>Players now</span><small>Sept 2026: ${tot(r=>r.f.startTotal)}</small></div>
       <div><b>${pctTxt(nowTargeted/target*100)}</b><span>Of combined target</span><small>${nowTargeted} / ${target}${nowTargeted!==nowAll?' · excl. teams without a target':''}</small></div>
       <div><b>${girlsTarget ? pctTxt(girlsNow/girlsTarget*100) : '—'}</b><span>Of girls target</span><small>${girlsNow} / ${girlsTarget}${girlsMissing ? ` · excl. ${girlsMissing} team${girlsMissing>1?'s':''} without gender data` : ''}</small></div>
-      <div><b>${newAll}</b><span>Net new players</span><small>Since start of season</small></div>
+      <div><b>${(nowAll - tot(r=>r.f.startTotal)) > 0 ? '+' : ''}${nowAll - tot(r=>r.f.startTotal)}</b><span>Player change</span><small>Since Sept 2026</small></div>
     </div>
     <p class="status">As at: ${asAt()}</p>
 
@@ -303,24 +324,28 @@ function renderLadder(){
     <div class="scroll"><table>
       <thead><tr>
         <th style="width:44px">#</th><th>Team</th>
-        <th class="num">Points</th><th class="num">New players</th><th class="num">Volunteers (1 pt each)</th>
+        <th class="num">New player points</th><th class="num">Volunteers</th><th class="num">Coaching ratio</th><th class="num">First aid</th><th class="num">Committee</th>
         <th class="num">Total</th><th class="num">% to target</th>
       </tr></thead>
       <tbody>${rows.map((r,i) => `
         <tr class="${i===0 && r.f.pts.total>0 ? 'lead':''}">
           <td><span class="pos">${i+1}</span></td>
           <td class="tname">${esc(r.t.name)}</td>
-          <td class="num">${r.f.pts.playing}</td><td class="num">${r.f.pts.recruits}</td>
+          <td class="num">${r.f.pts.recruits}</td>
           <td class="num">${r.f.volKnown ? r.f.pts.vols : '<span class="chip">pending</span>'}</td>
+          <td class="num" title="${r.f.ratioNow ? r.f.ratioNow.toFixed(1) + ' players per coach; target 1:' + r.t.ratio : 'no coaches'}">${r.f.pts.ratio}</td>
+          <td class="num">${r.f.pts.firstAid}</td>
+          <td class="num">${r.f.pts.committee}</td>
           <td class="num pts">${r.f.pts.total}</td>
           <td class="num ${r.f.pct>=100?'ok':''}">${pctTxt(r.f.pct)}</td>
         </tr>`).join('')}</tbody>
     </table></div>
 
-    <h2>Progress to target</h2>
+    <h2>Changes since ${sinceLabel()}</h2>
+    <p class="note">Player numbers only: start of season (${esc(fmtDate(DATA.baseline.date))}) against the latest Teamo export.</p>
     <div class="scroll"><table>
       <thead><tr>
-        <th>Team</th><th class="num">Start</th><th class="num">Now</th><th class="num">Change</th>
+        <th>Team</th><th class="num">Sept 2026</th><th class="num">Now</th><th class="num">Change since Sept 2026</th>
         <th style="width:30%">Squad v target</th><th style="width:26%">Girls v target</th>
       </tr></thead>
       <tbody>${ACTIVE.map(t => { const f = teamFigures(t); const d = f.nowTotal - f.startTotal; return `<tr>
@@ -330,6 +355,10 @@ function renderLadder(){
           <td>${t.target ? bar(f.nowTotal, t.target) : '<span class="chip">no target set</span>'}</td>
           <td>${!t.girlsTarget ? '<span class="chip">n/a</span>' : (f.now.boys + f.now.girls === 0) ? '<span class="chip">gender not recorded</span>' : bar(f.now.girls, t.girlsTarget, 'girls') + (f.now.other ? `<span class="chip">+${f.now.other} gender not recorded</span>` : '')}</td>
         </tr>`; }).join('')}</tbody>
+      <tfoot><tr>${(() => { const s0 = tot(r=>r.f.startTotal), s1 = nowAll, dd = s1 - s0; return `
+        <td>Total</td><td class="num">${s0}</td><td class="num">${s1}</td><td class="num">${dd>0?'+':''}${dd}</td>
+        <td>${bar(nowTargeted, target)}</td><td>${girlsTarget ? bar(girlsNow, girlsTarget, 'girls') : ''}</td>`; })()}
+      </tr></tfoot>
     </table></div>`;
 }
 
@@ -344,27 +373,28 @@ function squadTable(snap, withChange){
   const pct = (n, tg) => tg ? pctTxt(n/tg*100) : '—';
   return `<div class="scroll"><table>
     <thead>
-      <tr class="grp"><th></th><th colspan="${(hasOther?5:4)+(withChange?1:0)}">Players</th><th colspan="6">Volunteers</th><th colspan="2">% to target</th></tr>
+      <tr class="grp"><th></th><th colspan="${hasOther?5:4}">Players</th>${withChange?'<th colspan="3">Player change since Sept 2026</th>':''}<th colspan="9">${withChange ? 'Volunteers — current numbers' : 'Volunteers'}</th><th colspan="2">% to target</th></tr>
       <tr>
-        <th>Team</th><th class="num">Boys</th><th class="num">Girls</th>${hasOther?'<th class="num">Gender n/k</th>':''}<th class="num">Total</th>${withChange?'<th class="num">Change</th>':''}<th class="num">Target</th>
-        <th class="num">Team mgr</th><th class="num">Coaches</th><th class="num">First aid</th><th class="num">Other</th><th class="num">Total (unique)</th><th class="num">Players per coach</th>
+        <th>Team</th><th class="num">Boys</th><th class="num">Girls</th>${hasOther?'<th class="num">Gender n/k</th>':''}<th class="num">Total</th><th class="num">Target</th>${withChange?'<th class="num">Boys</th><th class="num">Girls</th><th class="num">Total</th>':''}
+        <th class="num">Team mgr</th><th class="num">Coaches</th><th class="num">First aid</th><th class="num">Non-coaching first aid</th><th class="num">Other</th><th class="num">Committee</th><th class="num">Total (unique)</th><th class="num">Players per coach</th><th class="num">RFU ratio</th>
         <th class="num">Squad</th><th class="num">Girls</th>
       </tr>
     </thead>
     <tbody>${rows.map(({t,f,x}) => `<tr>
       <td class="tname">${esc(t.name)}</td>
       <td class="num">${x.boys}</td><td class="num">${x.girls}</td>${hasOther?`<td class="num">${x.other}</td>`:''}
-      <td class="num"><b>${P(x)}</b></td>${withChange?`<td class="num">${d(P(x)-f.startTotal)}</td>`:''}<td class="num">${t.target ?? '—'}</td>
-      <td class="num">${vc(x.tm,1)}</td><td class="num">${vc(x.coaches,3)}</td><td class="num">${vc(x.firstAid,0)}</td><td class="num">${vc(x.otherVols,0)}</td>
-      <td class="num"><b>${hv?volCount(x):'—'}</b></td><td class="num">${hv?ratio(P(x), x.coaches):'—'}</td>
+      <td class="num"><b>${P(x)}</b></td><td class="num">${t.target ?? '—'}</td>${withChange?`<td class="num">${d(x.boys-f.start.boys)}</td><td class="num">${d(x.girls-f.start.girls)}</td><td class="num"><b>${d(P(x)-f.startTotal)}</b></td>`:''}
+      <td class="num">${vc(x.tm,1)}</td><td class="num">${vc(x.coaches,3)}</td><td class="num">${vc(x.firstAid,0)}</td><td class="num">${vc(x.faNonCoach||0,1)}</td><td class="num">${vc(x.otherVols,0)}</td><td class="num">${vc(x.committee||0,0)}</td>
+      <td class="num"><b>${hv?volCount(x):'—'}</b></td>
+      <td class="num ${hv && x.coaches && P(x)/x.coaches <= t.ratio ? 'ok' : hv ? 'gap' : ''}">${hv?ratio(P(x), x.coaches):'—'}</td><td class="num">1:${t.ratio}</td>
       <td class="num ${t.target && P(x)>=t.target?'ok':''}">${pct(P(x), t.target)}</td>
       <td class="num">${t.girlsTarget && x.boys + x.girls > 0 ? pct(x.girls, t.girlsTarget) : '—'}</td>
     </tr>`).join('')}</tbody>
     <tfoot><tr>
       <td>Total</td><td class="num">${sum(r=>r.x.boys)}</td><td class="num">${sum(r=>r.x.girls)}</td>${hasOther?`<td class="num">${sum(r=>r.x.other)}</td>`:''}
-      <td class="num">${sum(r=>P(r.x))}</td>${withChange?`<td class="num">${d(sum(r=>P(r.x)-r.f.startTotal))}</td>`:''}<td class="num">${sum(r=>r.t.target||0)}</td>
-      <td class="num">${hv?sum(r=>r.x.tm):'—'}</td><td class="num">${hv?sum(r=>r.x.coaches):'—'}</td><td class="num">${hv?sum(r=>r.x.firstAid):'—'}</td><td class="num">${hv?sum(r=>r.x.otherVols):'—'}</td>
-      <td class="num">${hv?sum(r=>volCount(r.x)):'—'}</td><td class="num">${hv?ratio(sum(r=>P(r.x)), sum(r=>r.x.coaches)):'—'}</td>
+      <td class="num">${sum(r=>P(r.x))}</td><td class="num">${sum(r=>r.t.target||0)}</td>${withChange?`<td class="num">${d(sum(r=>r.x.boys-r.f.start.boys))}</td><td class="num">${d(sum(r=>r.x.girls-r.f.start.girls))}</td><td class="num">${d(sum(r=>P(r.x)-r.f.startTotal))}</td>`:''}
+      <td class="num">${hv?sum(r=>r.x.tm):'—'}</td><td class="num">${hv?sum(r=>r.x.coaches):'—'}</td><td class="num">${hv?sum(r=>r.x.firstAid):'—'}</td><td class="num">${hv?sum(r=>r.x.faNonCoach||0):'—'}</td><td class="num">${hv?sum(r=>r.x.otherVols):'—'}</td><td class="num">${hv?sum(r=>r.x.committee||0):'—'}</td>
+      <td class="num">${hv?sum(r=>volCount(r.x)):'—'}</td><td class="num">${hv?ratio(sum(r=>P(r.x)), sum(r=>r.x.coaches)):'—'}</td><td></td>
       <td class="num">${pct(sum(r=>r.t.target?P(r.x):0), sum(r=>r.t.target||0))}</td>
       <td class="num">${pct(sum(r=>r.t.girlsTarget?r.x.girls:0), sum(r=>r.t.girlsTarget||0))}</td>
     </tr></tfoot>
@@ -374,13 +404,16 @@ function squadTable(snap, withChange){
 function renderSquads(){
   const B = DATA.baseline, C = DATA.current;
   el('view').innerHTML = `
-    <p class="note" style="margin-top:20px">Volunteers are people with a staff role on the team in Teamo, counted once each, on their home team only.
-    Players per coach = total players ÷ coaches. Red = below 1 team manager or 3 coaches.</p>
-    ${C ? `<h2>Latest — ${esc(fmtDate(C.date))}</h2>
-    <p class="note">Source: ${esc(C.source)}. Change is against the start of season.</p>
+    <p class="note" style="margin-top:20px">Player change columns compare player numbers with the start of season (Sept 2026).
+    Volunteer columns are current numbers from the export shown, not changes.
+    Volunteers are people with a staff role on the team in Teamo, counted once each, on their home team only.
+    Players per coach = total players ÷ coaches, against the RFU recommended minimum ratio for the age grade (green = meets it).
+    Red = below 1 team manager or 3 coaches, no non-coaching first aider, or ratio not met.</p>
+    ${C ? `<h2>Position as of ${esc(fmtDate(C.date))}</h2>
+    <p class="note">Teamo export ${esc(fmtDate(C.date))}.</p>
     ${squadTable(C, true)}` : ''}
     <h2>Start of season — ${esc(fmtDate(B.date))}</h2>
-    <p class="note">Source: ${esc(B.source)}.</p>
+    <p class="note">Teamo export ${esc(fmtDate(B.date))}.</p>
     ${squadTable(B, false)}`;
 }
 
@@ -389,21 +422,39 @@ function renderRules(){
   el('view').innerHTML = `
     <h2>Scoring rules</h2>
     <div class="card"><ul class="rules">
-      <li><strong>Playing numbers at start of season</strong> — 5 points for a squad above 25, plus 1 point for every player above 25. Taken from the start-of-season Teamo export.</li>
-      <li><strong>New players joined</strong> — U7 to U11: 1 point per boy, 5 points per girl. U12 and above: 3 points per boy, 5 points per girl. Measured as the increase in boys and girls registered on Teamo since the start-of-season export.</li>
-      <li><strong>Volunteers</strong> — 1 point per volunteer: anyone listed on the team in Teamo in any staff role (coach, manager or other). Each person counts once, on their home team only: a team where they coach, preferring their own child's team. Exceptions are set by the Chair of Juniors.</li>
+      <li><strong>New player points</strong> — U6 to U11: 1 point per new boy, 3 points per new girl. U12 and above: 3 points per new player. Measured as the increase in boys and girls registered on Teamo since the start-of-season export.</li>
+      <li><strong>Volunteers</strong> — 1 point per volunteer: anyone listed on the team in Teamo in a staff role (coach, manager or other). Each person counts once, on their home team only.</li>
+      <li><strong>Coaching ratio</strong> — 5 points when players per coach meets the RFU recommended minimum adult-to-child ratio: 1:6 for U6–U7 (under 7), 1:8 for U8–U9 (aged 7–8), 1:10 for U10 and above (aged 9+). Source: RFU Safeguarding Policy.</li>
+      <li><strong>First aid</strong> — 2 points when the team has at least one first aider who is not one of its coaches.</li>
+      <li><strong>Committee</strong> — 2 points per committee member (Junior Committee, Senior Committee, Exec or Trustees), to their home team: the team they volunteer for, or if none, the team their child plays in (the youngest child's team if more than one). Committee members with neither are not counted.</li>
       <li><strong>% to target</strong> — current registered players divided by the age grade target. Girls % uses the girls target.</li>
     </ul>
-    <p class="note" style="margin-bottom:0">Team bin checks, values points, committee member and club-day volunteer points are not scored in this version. New-player points use net change per team: a leaver offsets a joiner.</p></div>
+    <p class="note" style="margin-bottom:0">New-player points use net change per team and gender: a leaver offsets a joiner. Volunteer, ratio and first-aid points use the latest export.</p></div>
+
+    <h2>How volunteers are counted</h2>
+    <div class="card"><ul class="rules">
+      <li>A volunteer is anyone with a staff role on an age-grade team in Teamo: Coach, Manager or another team role.</li>
+      <li>Not counted: <strong>Supporter</strong>, <strong>CSO</strong> and <strong>Club Chair</strong> access on a team, and club-wide groups (Junior Coaches, Team Manager, committees) without a team role.</li>
+      <li>Each person counts once. Someone on more than one team counts on their <strong>home team</strong>: a team where they coach, preferring their own child's team; if still more than one, the youngest age grade.</li>
+      <li>Exceptions set by the Chair of Juniors:
+        <ul>${HOME_TEAM_EXCEPTIONS.map(o => `<li>${esc(o.name)} — ${o.noCommittee ? 'committee role not counted' : o.team ? esc(TEAMS.find(x=>x.id===o.team).name) + ' ' + ({tm:'team manager',coaches:'coach',otherVols:'volunteer'})[o.role] : 'not counted as a volunteer'}</li>`).join('')}</ul></li>
+      <li>First aiders come from the Teamo First Aider field. A non-coaching first aider is a first aider whose role on the team is not Coach.</li>
+    </ul></div>
+
+    <h2>Rule changes</h2>
+    <div class="scroll"><table>
+      <thead><tr><th style="width:130px">Date</th><th>Change</th></tr></thead>
+      <tbody>${RULE_CHANGES.map(c => `<tr><td class="num" style="text-align:left">${esc(c[0])}</td><td>${esc(c[1])}</td></tr>`).join('')}</tbody>
+    </table></div>
 
     <h2>Targets</h2>
     <div class="scroll"><table>
-      <thead><tr><th>Team</th><th class="num">Squad target</th><th class="num">Girls target</th><th class="num">Points per boy</th></tr></thead>
+      <thead><tr><th>Team</th><th class="num">Squad target</th><th class="num">Girls target</th><th class="num">Points per new boy / girl</th><th class="num">RFU ratio</th></tr></thead>
       <tbody>${TEAMS.map(t=>`<tr><td class="tname">${esc(t.name)}${t.dormant?' <span class="chip">no team this season</span>':''}</td>
         <td class="num">${t.target ?? '—'}</td><td class="num">${t.girlsTarget ?? '—'}</td>
-        <td class="num">${t.dormant?'—':(t.band==='minis'?1:3)}</td></tr>`).join('')}</tbody>
+        <td class="num">${t.dormant?'—':(t.band==='minis'?'1 / 3':'3 / 3')}</td><td class="num">1:${t.ratio}</td></tr>`).join('')}</tbody>
     </table></div>
-    <p class="status">Published data last updated: ${esc(DATA.updated || '—')} · Source: ${dataSource === 'published' ? 'data.json' : 'built-in August baseline'}${localPreview ? ' · LOCAL PREVIEW' : ''}</p>
+    <p class="status">Data: Teamo export ${esc(fmtDate((DATA.current || DATA.baseline).date))} · start of season ${esc(fmtDate(DATA.baseline.date))}${localPreview ? ' · LOCAL PREVIEW' : ''}</p>
     ${ADMIN ? adminPanel() : ''}`;
   if(ADMIN) wireAdmin();
 }
@@ -445,7 +496,7 @@ function wireAdmin(){
     const roll = el('rollup').checked;
     try{
       const res = parseTeamo(toRecords(await readGrid(f)), roll);
-      const snap = {source: `Teamo export ${f.name}${roll?' (rolled up one age grade)':''}`,
+      const snap = {source: `Teamo export${roll?' (rolled up one age grade)':''}`,
                     date: new Date((f.name.match(/(\d{13})/)||[])[1] ? +f.name.match(/(\d{13})/)[1] : (f.lastModified || Date.now())).toISOString().slice(0,10),
                     hasVolunteers: res.volunteersFound > 0, teams: res.teams};
       const next = JSON.parse(JSON.stringify(DATA));
@@ -460,10 +511,10 @@ function wireAdmin(){
   el('expJson').onclick = () => download(JSON.stringify(DATA, null, 2), 'data.json', 'application/json');
   el('expCsv').onclick = () => {
     const head = ['Team','Start boys','Start girls','Start total','Now boys','Now girls','Now total','Target','% to target',
-                  'Girls target','Girls % to target','Numbers pts','New player pts','Volunteer pts','Total pts'];
+                  'Girls target','Girls % to target','New player pts','Volunteer pts','Coaching ratio pts','First aid pts','Committee pts','Total pts'];
     const rows = ACTIVE.map(t => { const f = teamFigures(t); return [t.name, f.start.boys, f.start.girls, f.startTotal,
       f.now.boys, f.now.girls, f.nowTotal, t.target, pctTxt(f.pct), t.girlsTarget ?? '', pctTxt(f.girlsPct),
-      f.pts.playing, f.pts.recruits, f.pts.vols, f.pts.total]; }).sort((a,b)=>b[14]-a[14]);
+      f.pts.recruits, f.pts.vols, f.pts.ratio, f.pts.firstAid, f.pts.committee, f.pts.total]; }).sort((a,b)=>b[16]-a[16]);
     const csv = [head, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
     download(csv, 'hackney-rfc-team-points-2026-27.csv', 'text/csv');
   };
@@ -583,8 +634,8 @@ function parseTeamo(records, rollup){
   }));
 
   const childTeams = childTeamsWith(map);
-  const teams = {}; TEAMS.forEach(t => teams[t.id] = {boys:0,girls:0,other:0,tm:0,coaches:0,firstAid:0,otherVols:0});
-  const log = {players:0, staff:0, adults:0, noGender:0, unmatched:{}, otherGroups:{}, overrides:[], multi:[], officer:{}};
+  const teams = {}; TEAMS.forEach(t => teams[t.id] = {boys:0,girls:0,other:0,tm:0,coaches:0,firstAid:0,faNonCoach:0,otherVols:0,committee:0});
+  const log = {players:0, staff:0, adults:0, noGender:0, unmatched:{}, otherGroups:{}, overrides:[], multi:[], officer:{}, committee:[]};
 
   const ageOf = r => {
     if(cAge && r[cAge] !== '' && !isNaN(+r[cAge])) return +r[cAge];
@@ -601,6 +652,7 @@ function parseTeamo(records, rollup){
     return null;
   };
   const CLUB_ROLE_GROUPS = new Set(['teammanager','juniorcoaches','firstaiders']);
+  const COMMITTEE_GROUPS = ['juniorcommittee','seniorcommittee','exec','trustees'];
 
   rows.forEach(r => {
     const groups = cleanGroups(r[cTeams]);
@@ -650,27 +702,50 @@ function parseTeamo(records, rollup){
 
     // Resolve the volunteer's home team.
     const staffTeams = Object.keys(staffRole);
-    if(ov){
-      teams[ov.team][ov.role]++; log.staff++;
-      if(isFA || faCol) teams[ov.team].firstAid++;
-      log.overrides.push(`${ov.name} → ${TEAMS.find(x=>x.id===ov.team).name} (exception)`);
+    const isCommittee = COMMITTEE_GROUPS.some(k => names.has(k));
+    const kids = childTeams(r[cTeams]);
+    let volHome = null;
+    const volOv = ov && 'team' in ov ? ov : null;
+    if(volOv && !volOv.team){
+      if(staffTeams.length) log.overrides.push(`${ov.name} → not counted (exception)`);
       return;
     }
-    if(!staffTeams.length) return;
-    let home = staffTeams[0], why = 'single team';
-    if(staffTeams.length > 1){
-      const kids = childTeams(r[cTeams]);
-      let cand = coachTeams.size ? staffTeams.filter(id => coachTeams.has(id)) : staffTeams;
-      why = coachTeams.size && cand.length < staffTeams.length ? 'coach role' : '';
-      const kidCand = cand.filter(id => kids.has(id));
-      if(kidCand.length){ cand = kidCand; why = (why ? why + ' + ' : '') + "child's team"; }
-      home = cand[0];
-      const flag = cand.length > 1;
-      log.multi.push(`${flag ? '⚠ ' : ''}${nameOf(r)}: ${staffTeams.map(id => TEAMS.find(x=>x.id===id).name + ' (' + ({tm:'Manager',coaches:'Coach',otherVols:'Other'})[staffRole[id]] + ')').join(', ')} → ${TEAMS.find(x=>x.id===home).name}${flag ? ' — no clear home team, set an exception' : ' [' + (why || 'first listed') + ']'}`);
+    if(volOv){
+      teams[ov.team][ov.role]++; log.staff++; volHome = ov.team;
+      if(isFA || faCol){ teams[ov.team].firstAid++; if(ov.role !== 'coaches') teams[ov.team].faNonCoach++; }
+      log.overrides.push(`${ov.name} → ${TEAMS.find(x=>x.id===ov.team).name} (exception)`);
+    } else if(staffTeams.length){
+      let home = staffTeams[0], why = 'single team';
+      if(staffTeams.length > 1){
+        let cand = coachTeams.size ? staffTeams.filter(id => coachTeams.has(id)) : staffTeams;
+        why = coachTeams.size && cand.length < staffTeams.length ? 'coach role' : '';
+        const kidCand = cand.filter(id => kids.has(id));
+        if(kidCand.length){ cand = kidCand; why = (why ? why + ' + ' : '') + "child's team"; }
+        const order = id => TEAMS.findIndex(x => x.id === id);
+        cand.sort((a,b) => order(a) - order(b));
+        if(cand.length > 1) why = (why ? why + ' + ' : '') + 'youngest team';
+        home = cand[0];
+        const flag = false;
+        log.multi.push(`${flag ? '⚠ ' : ''}${nameOf(r)}: ${staffTeams.map(id => TEAMS.find(x=>x.id===id).name + ' (' + ({tm:'Manager',coaches:'Coach',otherVols:'Other'})[staffRole[id]] + ')').join(', ')} → ${TEAMS.find(x=>x.id===home).name}${flag ? ' — no clear home team, set an exception' : ' [' + (why || 'first listed') + ']'}`);
+      }
+      const role = staffRole[home];
+      teams[home][role]++; log.staff++; volHome = home;
+      if(isFA || faCol){ teams[home].firstAid++; if(role !== 'coaches') teams[home].faNonCoach++; }
     }
-    const role = staffRole[home];
-    teams[home][role]++; log.staff++;
-    if(isFA || faCol) teams[home].firstAid++;
+
+    // Committee members: 2 points to their home team (volunteer home team, else their child's team).
+    if(isCommittee && ov && ov.noCommittee){
+      log.committee.push(`${nameOf(r)} → not counted (exception)`);
+    } else if(isCommittee){
+      let cHome = volHome, why = 'volunteer home team', flag = false;
+      if(!cHome && kids.size){
+        const k = [...kids].filter(id => !TEAMS.find(x=>x.id===id).dormant)
+          .sort((a,b) => TEAMS.findIndex(x=>x.id===a) - TEAMS.findIndex(x=>x.id===b));
+        cHome = k[0] || null; why = k.length > 1 ? "youngest child's team" : "child's team";
+      }
+      if(cHome){ teams[cHome].committee++; log.committee.push(`${flag ? '⚠ ' : ''}${nameOf(r)} → ${TEAMS.find(x=>x.id===cHome).name} [${why}]${flag ? ' — children in more than one team, set an exception' : ''}`); }
+      else log.committee.push(`${nameOf(r)} → not counted (no team role and no child in a team)`);
+    }
   });
 
   const list = o => Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `  ${v} × ${k}`);
@@ -683,6 +758,7 @@ function parseTeamo(records, rollup){
     `Adults listed as players (excluded): ${log.adults}`,
     `Home-team exceptions applied: ${log.overrides.length ? log.overrides.join('; ') : 'none'}`,
     `Officer / supporter access on teams (not counted): ${Object.entries(log.officer).map(([k,v])=>v+' × '+k).join(', ') || 'none'}`,
+    '', 'Committee members (2 points to home team):', ...(log.committee.length ? log.committee.map(x => '  ' + x) : ['  none']),
     '', 'Volunteers on more than one team (counted once, on the team shown):',
     ...(log.multi.length ? log.multi.map(x => '  ' + x) : ['  none']),
     '', 'Per team (boys / girls / other | team mgr / coaches / first aid / other vols):',

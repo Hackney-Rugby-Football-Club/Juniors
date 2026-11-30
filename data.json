@@ -1,7 +1,7 @@
 {
   "updated": "2026-11-30",
   "baseline": {
-    "source": "Teamo export (gender from Teamo export of 22 Sep 2026; one U9 player confirmed by Chair of Juniors)",
+    "source": "Teamo export",
     "date": "2026-09-24",
     "hasVolunteers": true,
     "teams": {
@@ -9,19 +9,23 @@
         "boys": 17,
         "girls": 1,
         "other": 0,
-        "tm": 1,
+        "tm": 0,
         "coaches": 2,
-        "firstAid": 1,
-        "otherVols": 0
+        "firstAid": 0,
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 0
       },
       "u7": {
         "boys": 27,
         "girls": 5,
         "other": 0,
-        "tm": 0,
-        "coaches": 1,
-        "firstAid": 0,
-        "otherVols": 0
+        "tm": 1,
+        "coaches": 2,
+        "firstAid": 2,
+        "faNonCoach": 1,
+        "otherVols": 0,
+        "committee": 2
       },
       "u8": {
         "boys": 35,
@@ -30,7 +34,9 @@
         "tm": 1,
         "coaches": 2,
         "firstAid": 2,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 0
       },
       "u9": {
         "boys": 19,
@@ -39,25 +45,31 @@
         "tm": 2,
         "coaches": 1,
         "firstAid": 2,
-        "otherVols": 0
+        "faNonCoach": 1,
+        "otherVols": 0,
+        "committee": 0
       },
       "u10": {
         "boys": 34,
         "girls": 2,
         "other": 0,
         "tm": 1,
-        "coaches": 5,
+        "coaches": 4,
         "firstAid": 1,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 1
       },
       "u11": {
         "boys": 29,
         "girls": 9,
         "other": 0,
         "tm": 0,
-        "coaches": 4,
-        "firstAid": 1,
-        "otherVols": 0
+        "coaches": 3,
+        "firstAid": 0,
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 0
       },
       "u12g": {
         "boys": 0,
@@ -66,7 +78,9 @@
         "tm": 1,
         "coaches": 4,
         "firstAid": 1,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 2
       },
       "u12": {
         "boys": 33,
@@ -75,7 +89,9 @@
         "tm": 2,
         "coaches": 4,
         "firstAid": 1,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 0
       },
       "u13": {
         "boys": 27,
@@ -84,7 +100,9 @@
         "tm": 2,
         "coaches": 4,
         "firstAid": 1,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 2
       },
       "u14": {
         "boys": 17,
@@ -93,7 +111,9 @@
         "tm": 0,
         "coaches": 4,
         "firstAid": 2,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 2
       },
       "u15": {
         "boys": 28,
@@ -102,7 +122,9 @@
         "tm": 0,
         "coaches": 2,
         "firstAid": 1,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 1
       },
       "u16": {
         "boys": 23,
@@ -111,7 +133,9 @@
         "tm": 1,
         "coaches": 3,
         "firstAid": 2,
-        "otherVols": 0
+        "faNonCoach": 1,
+        "otherVols": 0,
+        "committee": 1
       },
       "colts": {
         "boys": 0,
@@ -120,12 +144,14 @@
         "tm": 0,
         "coaches": 0,
         "firstAid": 0,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 0
       }
     }
   },
   "current": {
-    "source": "Teamo export memberData-1796044334095.csv (Theo Ziegler corrected to male, as amended in Teamo)",
+    "source": "Teamo export",
     "date": "2026-11-30",
     "hasVolunteers": true,
     "teams": {
@@ -133,19 +159,23 @@
         "boys": 28,
         "girls": 6,
         "other": 0,
-        "tm": 2,
+        "tm": 1,
         "coaches": 2,
-        "firstAid": 1,
-        "otherVols": 0
+        "firstAid": 0,
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 0
       },
       "u7": {
         "boys": 29,
         "girls": 7,
         "other": 0,
-        "tm": 0,
+        "tm": 1,
         "coaches": 2,
-        "firstAid": 1,
-        "otherVols": 0
+        "firstAid": 2,
+        "faNonCoach": 1,
+        "otherVols": 0,
+        "committee": 2
       },
       "u8": {
         "boys": 37,
@@ -154,7 +184,9 @@
         "tm": 1,
         "coaches": 2,
         "firstAid": 2,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 1
       },
       "u9": {
         "boys": 20,
@@ -163,16 +195,20 @@
         "tm": 1,
         "coaches": 2,
         "firstAid": 3,
-        "otherVols": 0
+        "faNonCoach": 1,
+        "otherVols": 0,
+        "committee": 0
       },
       "u10": {
         "boys": 35,
         "girls": 7,
         "other": 0,
         "tm": 1,
-        "coaches": 5,
+        "coaches": 4,
         "firstAid": 1,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 1
       },
       "u11": {
         "boys": 32,
@@ -181,7 +217,9 @@
         "tm": 0,
         "coaches": 4,
         "firstAid": 0,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 0
       },
       "u12g": {
         "boys": 0,
@@ -190,7 +228,9 @@
         "tm": 1,
         "coaches": 2,
         "firstAid": 0,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 0
       },
       "u12": {
         "boys": 35,
@@ -199,7 +239,9 @@
         "tm": 1,
         "coaches": 4,
         "firstAid": 1,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 0
       },
       "u13": {
         "boys": 27,
@@ -208,7 +250,9 @@
         "tm": 1,
         "coaches": 5,
         "firstAid": 2,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 2
       },
       "u14": {
         "boys": 16,
@@ -217,7 +261,9 @@
         "tm": 0,
         "coaches": 4,
         "firstAid": 2,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 2
       },
       "u15": {
         "boys": 31,
@@ -226,7 +272,9 @@
         "tm": 0,
         "coaches": 2,
         "firstAid": 1,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 1
       },
       "u16": {
         "boys": 22,
@@ -235,7 +283,9 @@
         "tm": 1,
         "coaches": 3,
         "firstAid": 2,
-        "otherVols": 0
+        "faNonCoach": 1,
+        "otherVols": 0,
+        "committee": 1
       },
       "colts": {
         "boys": 0,
@@ -244,7 +294,9 @@
         "tm": 0,
         "coaches": 0,
         "firstAid": 0,
-        "otherVols": 0
+        "faNonCoach": 0,
+        "otherVols": 0,
+        "committee": 0
       }
     }
   }
