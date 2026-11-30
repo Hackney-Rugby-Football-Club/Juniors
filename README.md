@@ -38,6 +38,7 @@ Team bins, values points, committee member and club-day volunteer points are not
 
 ## Import rules (Teamo export format)
 
+- Staff markers `(Coach)` → coach, `(Manager)` → team manager; `First Aider` column → first aider.
 - Player = a plain age-grade team name in Teams/Groups (e.g. `U14 Boys`), aged 18 or under.
 - Team staff = a team name with a `(M)` or `(C)` marker (e.g. `U14 Boys(M)`). Role from club groups:
   in `Team Manager` → team manager; else in `Junior Coaches` → coach; else other volunteer.
@@ -47,6 +48,8 @@ Team bins, values points, committee member and club-day volunteer points are not
 - Roll-up (pre-season exports): U6→U7 … U10→U11, U11 Mixed boys→U12 Boys, U11 Mixed girls and U12girls→U12 Girls,
   U12 Boys→U13 … U15→U16. Colts is dormant this season.
 
-Current baseline: players from the August 2026 export; volunteers from the 13 July 2026 export.
+Current baseline: Teamo export of 24 September 2026 (2026/27 teams, no roll-up). Gender joined by Teamo Id from the 22 September 2026 export;
+one U9 player confirmed as male by the Chair of Juniors; one adult in U8 is excluded.
+U6 Mixed is shown with no squad or girls target and is excluded from % to target.
 
 Team targets and Teamo name mappings are in the `TEAMS` block at the top of the script in `index.html`.

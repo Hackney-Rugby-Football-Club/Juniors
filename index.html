@@ -125,6 +125,8 @@
 // teamo: lower-case, space-free Teamo team names that map to this team.
 // prev:  2025/26 Teamo team(s) that roll up into this team (used for pre-season exports).
 const TEAMS = [
+  // U6: no targets set for 2026/27. Shown for numbers and volunteers; excluded from % to target.
+  {id:'u6',   name:'U6 Mixed',  band:'minis', target:null, girlsTarget:null, teamo:['u6mixed'], prev:[]},
   {id:'u7',   name:'U7 Mixed',  band:'minis', target:30, girlsTarget:10, teamo:['u7mixed'],  prev:['u6mixed']},
   {id:'u8',   name:'U8 Mixed',  band:'minis', target:30, girlsTarget:10, teamo:['u8mixed'],  prev:['u7mixed']},
   {id:'u9',   name:'U9 Mixed',  band:'minis', target:30, girlsTarget:10, teamo:['u9mixed'],  prev:['u8mixed']},
@@ -203,9 +205,12 @@ function teamFigures(t){
   const c = DATA.current ? DATA.current.teams[t.id] : b;
   const volSrc = DATA.current && DATA.current.hasVolunteers ? c : b;
   const volKnown = (DATA.current && DATA.current.hasVolunteers) || DATA.baseline.hasVolunteers;
-  const newBoys  = Math.max(0, c.boys  - b.boys);
-  const newGirls = Math.max(0, c.girls - b.girls);
+  const hasG = x => x.boys + x.girls > 0;
+  const genderKnown = hasG(b) && hasG(c);
   const boyPts = t.band === 'minis' ? 1 : 3;
+  // Where gender is missing for this team, new players are scored at the boy rate on total change.
+  const newBoys  = genderKnown ? Math.max(0, c.boys  - b.boys)  : Math.max(0, players(c) - players(b));
+  const newGirls = genderKnown ? Math.max(0, c.girls - b.girls) : 0;
   const pts = {
     playing:  playingPoints(players(b)),
     recruits: newBoys * boyPts + newGirls * 5,
@@ -217,7 +222,8 @@ function teamFigures(t){
     startTotal: players(b), nowTotal: players(c),
     newBoys, newGirls, pts,
     pct: t.target ? players(c) / t.target * 100 : null,
-    girlsPct: t.girlsTarget ? c.girls / t.girlsTarget * 100 : null,
+    girlsPct: t.girlsTarget && hasG(c) ? c.girls / t.girlsTarget * 100 : null,
+    genderKnown,
   };
 }
 
@@ -262,15 +268,17 @@ function renderLadder(){
   const rows = ACTIVE.map(t => ({t, f: teamFigures(t)}))
     .sort((a,b) => b.f.pts.total - a.f.pts.total || (b.f.pct||0) - (a.f.pct||0) || a.t.name.localeCompare(b.t.name));
   const tot = k => rows.reduce((a,r)=>a+k(r),0);
-  const nowAll = tot(r=>r.f.nowTotal), target = tot(r=>r.t.target||0);
-  const girlsNow = tot(r=>r.f.now.girls), girlsTarget = tot(r=>r.t.girlsTarget||0);
+  const nowAll = tot(r=>r.f.nowTotal), target = tot(r=>r.t.target||0), nowTargeted = tot(r=>r.t.target?r.f.nowTotal:0);
+  const gk = rows.filter(r => r.t.girlsTarget && r.f.now.boys + r.f.now.girls > 0);
+  const girlsNow = gk.reduce((a,r)=>a+r.f.now.girls,0), girlsTarget = gk.reduce((a,r)=>a+(r.t.girlsTarget||0),0);
+  const girlsMissing = rows.filter(r => r.t.girlsTarget).length - gk.length;
   const newAll = tot(r=>r.f.newBoys + r.f.newGirls);
 
   el('view').innerHTML = `
     <div class="kpi">
       <div><b>${nowAll}</b><span>Players now</span><small>Start of season ${tot(r=>r.f.startTotal)}</small></div>
-      <div><b>${pctTxt(nowAll/target*100)}</b><span>Of combined target</span><small>${nowAll} / ${target}</small></div>
-      <div><b>${pctTxt(girlsNow/girlsTarget*100)}</b><span>Of girls target</span><small>${girlsNow} / ${girlsTarget}</small></div>
+      <div><b>${pctTxt(nowTargeted/target*100)}</b><span>Of combined target</span><small>${nowTargeted} / ${target}${nowTargeted!==nowAll?' · excl. teams without a target':''}</small></div>
+      <div><b>${girlsTarget ? pctTxt(girlsNow/girlsTarget*100) : '—'}</b><span>Of girls target</span><small>${girlsNow} / ${girlsTarget}${girlsMissing ? ` · excl. ${girlsMissing} team${girlsMissing>1?'s':''} without gender data` : ''}</small></div>
       <div><b>${newAll}</b><span>Net new players</span><small>Since start of season</small></div>
     </div>
     <p class="status">As at: ${asAt()}</p>
@@ -303,8 +311,8 @@ function renderLadder(){
           <td class="tname">${esc(t.name)}</td>
           <td class="num">${f.startTotal}</td><td class="num">${f.nowTotal}</td>
           <td class="num ${d<0?'gap':''}">${d>0?'+':''}${d}</td>
-          <td>${bar(f.nowTotal, t.target)}</td>
-          <td>${t.girlsTarget ? bar(f.now.girls, t.girlsTarget, 'girls') : '<span class="chip">n/a</span>'}</td>
+          <td>${t.target ? bar(f.nowTotal, t.target) : '<span class="chip">no target set</span>'}</td>
+          <td>${!t.girlsTarget ? '<span class="chip">n/a</span>' : (f.now.boys + f.now.girls === 0) ? '<span class="chip">gender not recorded</span>' : bar(f.now.girls, t.girlsTarget, 'girls') + (f.now.other ? `<span class="chip">+${f.now.other} gender not recorded</span>` : '')}</td>
         </tr>`; }).join('')}</tbody>
     </table></div>`;
 }
@@ -314,6 +322,7 @@ function renderSquads(){
   const B = DATA.baseline;
   const rows = ACTIVE.map(t => ({t, f: teamFigures(t)}));
   const sum = k => rows.reduce((a,r)=>a+k(r),0);
+  const hasOther = rows.some(r => r.f.start.other > 0);
   const volCell = (n, min) => !B.hasVolunteers ? '—' : `<span class="${min && n<min?'gap':''}">${n}</span>`;
 
   el('view').innerHTML = `
@@ -322,27 +331,27 @@ function renderSquads(){
     ${B.hasVolunteers ? '' : '<b>Volunteer figures appear once the August Teamo export is imported.</b>'}</p>
     <div class="scroll"><table>
       <thead>
-        <tr class="grp"><th></th><th colspan="4">Players</th><th colspan="4">Volunteers</th><th></th></tr>
+        <tr class="grp"><th></th><th colspan="${hasOther?5:4}">Players</th><th colspan="4">Volunteers</th><th></th></tr>
         <tr>
-          <th>Team</th><th class="num">Boys</th><th class="num">Girls</th><th class="num">Total</th><th class="num">Target</th>
+          <th>Team</th><th class="num">Boys</th><th class="num">Girls</th>${hasOther?'<th class="num">Gender not recorded</th>':''}<th class="num">Total</th><th class="num">Target</th>
           <th class="num">Team mgr</th><th class="num">Coaches</th><th class="num">First aid</th><th class="num">Other</th>
           <th class="num">% to target</th>
         </tr>
       </thead>
       <tbody>${rows.map(({t,f}) => `<tr>
         <td class="tname">${esc(t.name)}</td>
-        <td class="num">${f.start.boys}</td><td class="num">${f.start.girls}</td>
-        <td class="num"><b>${f.startTotal}</b></td><td class="num">${t.target}</td>
+        <td class="num">${f.start.boys}</td><td class="num">${f.start.girls}</td>${hasOther?`<td class="num">${f.start.other}</td>`:''}
+        <td class="num"><b>${f.startTotal}</b></td><td class="num">${t.target ?? '—'}</td>
         <td class="num">${volCell(f.start.tm,1)}</td><td class="num">${volCell(f.start.coaches,3)}</td>
         <td class="num">${volCell(f.start.firstAid,0)}</td><td class="num">${volCell(f.start.otherVols,0)}</td>
-        <td class="num">${pctTxt(f.startTotal/t.target*100)}</td>
+        <td class="num">${t.target ? pctTxt(f.startTotal/t.target*100) : '—'}</td>
       </tr>`).join('')}</tbody>
       <tfoot><tr>
-        <td>Total</td><td class="num">${sum(r=>r.f.start.boys)}</td><td class="num">${sum(r=>r.f.start.girls)}</td>
-        <td class="num">${sum(r=>r.f.startTotal)}</td><td class="num">${sum(r=>r.t.target)}</td>
+        <td>Total</td><td class="num">${sum(r=>r.f.start.boys)}</td><td class="num">${sum(r=>r.f.start.girls)}</td>${hasOther?`<td class="num">${sum(r=>r.f.start.other)}</td>`:''}
+        <td class="num">${sum(r=>r.f.startTotal)}</td><td class="num">${sum(r=>r.t.target||0)}</td>
         <td class="num">${B.hasVolunteers?sum(r=>r.f.start.tm):'—'}</td><td class="num">${B.hasVolunteers?sum(r=>r.f.start.coaches):'—'}</td>
         <td class="num">${B.hasVolunteers?sum(r=>r.f.start.firstAid):'—'}</td><td class="num">${B.hasVolunteers?sum(r=>r.f.start.otherVols):'—'}</td>
-        <td class="num">${pctTxt(sum(r=>r.f.startTotal)/sum(r=>r.t.target)*100)}</td>
+        <td class="num">${pctTxt(sum(r=>r.t.target?r.f.startTotal:0)/sum(r=>r.t.target||0)*100)}</td>
       </tr></tfoot>
     </table></div>
 
@@ -541,6 +550,7 @@ function parseTeamo(records, rollup){
   const cGender = col(/^(gender|sex)$/i);
   const cAge = col(/^age$/i);
   const cDob = col(/^(dob|date of birth)$/i);
+  const cFA = col(/^first\s*aider$/i);
 
   const map = {};
   TEAMS.forEach(t => (rollup ? t.prev : t.teamo).forEach(k => {
@@ -572,7 +582,8 @@ function parseTeamo(records, rollup){
     const names = new Set(groups.map(g => norm(g.replace(/\(.*$/, ''))));
     const isTM = names.has('teammanager'), isCoach = names.has('juniorcoaches'), isFA = names.has('firstaiders');
     const age = ageOf(r), gender = genderOf(r);
-    const done = new Set();
+    const done = new Set(), staffRole = {};
+    const faCol = cFA ? /^(y|yes|true|1|x|first\s*aider)$/i.test(r[cFA]) : false;
 
     groups.forEach(g => {
       const m = g.match(/^(.*?)\s*\(([^)]*)\)?\s*$/);
@@ -582,21 +593,28 @@ function parseTeamo(records, rollup){
         return;
       }
       if(marker){
-        if(!/^[MC]$/i.test(marker)){ log.unmatched[g] = (log.unmatched[g]||0) + 1; return; }
-        // Team staff. One role per person per team: team manager, else coach, else other volunteer.
+        let role;
+        if(/^coach/i.test(marker)) role = 'coaches';
+        else if(/^manager/i.test(marker)) role = 'tm';
+        else if(/^[MC]$/i.test(marker)) role = isTM ? 'tm' : isCoach ? 'coaches' : 'otherVols';   // older export format
+        else { log.unmatched[g] = (log.unmatched[g]||0) + 1; return; }
+        // Team staff. One role per person per team (team manager takes precedence).
         const id = (map[base].find(x => x.g !== 'girl') || map[base][0]).id;
-        if(done.has('s'+id)) return; done.add('s'+id);
-        const role = isTM ? 'tm' : isCoach ? 'coaches' : 'otherVols';
-        teams[id][role]++; if(isFA) teams[id].firstAid++;
-        log.staff++;
+        const prev = staffRole[id];
+        if(prev === 'tm' || prev === role) return;
+        if(prev){ teams[id][prev]--; log.staff--; }
+        staffRole[id] = role; teams[id][role]++; log.staff++;
+        if((isFA || faCol) && !prev) teams[id].firstAid++;
         return;
       }
       // Plain team name = player.
       if(age !== null && age > 18){ log.adults++; return; }
       map[base].forEach(({id, g: gf}) => {
-        if(gf && gf !== gender) return;                 // U11 Mixed split on roll-up
+        const team = TEAMS.find(x => x.id === id);
+        let sex = gender || (/boys/i.test(team.name) ? 'boy' : /girls/i.test(team.name) ? 'girl' : null);
+        if(gf && gf !== sex) return;                 // U11 Mixed split on roll-up
         if(done.has('p'+id)) return; done.add('p'+id);  // dual registration counted once per team
-        if(gender === 'girl') teams[id].girls++; else if(gender === 'boy') teams[id].boys++; else { teams[id].other++; log.noGender++; }
+        if(sex === 'girl') teams[id].girls++; else if(sex === 'boy') teams[id].boys++; else { teams[id].other++; log.noGender++; }
         log.players++;
       });
     });
@@ -606,7 +624,8 @@ function parseTeamo(records, rollup){
   const report = [
     `Rows read: ${rows.length}`,
     `Roll-up applied: ${rollup ? 'yes' : 'no'}`,
-    `Player registrations counted: ${log.players}  (no gender recorded: ${log.noGender})`,
+    `Player registrations counted: ${log.players}  (gender not recorded, mixed teams: ${log.noGender})`,
+    cGender ? '' : 'NOTE: no Gender column in this export. Boys teams and U12 Girls are inferred; mixed-team players are counted under "not recorded". Re-export from Teamo with Gender and DoB included.',
     `Team staff counted: ${log.staff}`,
     `Adults listed as players (excluded): ${log.adults}`,
     '', 'Per team (boys / girls / other | team mgr / coaches / first aid / other vols):',
