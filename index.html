@@ -147,7 +147,6 @@ const ACTIVE = TEAMS.filter(t => !t.dormant);
 
 // Amendments to the scoring rules, newest first. Shown on the Scoring rules & data tab.
 const RULE_CHANGES = [
-  ['30/11/2026', 'New player points renamed Net new player points (net change in boys and girls per team since Sept 2026).'],
   ['30/11/2026', 'Where a volunteer or committee member has children in more than one team, the youngest age grade is their home team.'],
   ['30/11/2026', 'Mary Impey counted as U7 team manager (her non-CSO role). Aileen Brennan\'s committee role not counted (no junior home team).'],
   ['30/11/2026', 'Committee points added: 2 points per committee member to their home team (volunteer home team, else child\'s team).'],
@@ -325,7 +324,7 @@ function renderLadder(){
     <div class="scroll"><table>
       <thead><tr>
         <th style="width:44px">#</th><th>Team</th>
-        <th class="num">Net new player points</th><th class="num">Volunteers</th><th class="num">Coaching ratio</th><th class="num">First aid</th><th class="num">Committee</th>
+        <th class="num">New player points</th><th class="num">Volunteers</th><th class="num">Coaching ratio</th><th class="num">First aid</th><th class="num">Committee</th>
         <th class="num">Total</th><th class="num">% to target</th>
       </tr></thead>
       <tbody>${rows.map((r,i) => `
@@ -423,7 +422,7 @@ function renderRules(){
   el('view').innerHTML = `
     <h2>Scoring rules</h2>
     <div class="card"><ul class="rules">
-      <li><strong>Net new player points</strong> — U6 to U11: 1 point per new boy, 3 points per new girl. U12 and above: 3 points per new player. Measured as the increase in boys and girls registered on Teamo since the start-of-season export.</li>
+      <li><strong>New player points</strong> — U6 to U11: 1 point per new boy, 3 points per new girl. U12 and above: 3 points per new player. Measured as the increase in boys and girls registered on Teamo since the start-of-season export.</li>
       <li><strong>Volunteers</strong> — 1 point per volunteer: anyone listed on the team in Teamo in a staff role (coach, manager or other). Each person counts once, on their home team only.</li>
       <li><strong>Coaching ratio</strong> — 5 points when players per coach meets the RFU recommended minimum adult-to-child ratio: 1:6 for U6–U7 (under 7), 1:8 for U8–U9 (aged 7–8), 1:10 for U10 and above (aged 9+). Source: RFU Safeguarding Policy.</li>
       <li><strong>First aid</strong> — 2 points when the team has at least one first aider who is not one of its coaches.</li>
@@ -512,7 +511,7 @@ function wireAdmin(){
   el('expJson').onclick = () => download(JSON.stringify(DATA, null, 2), 'data.json', 'application/json');
   el('expCsv').onclick = () => {
     const head = ['Team','Start boys','Start girls','Start total','Now boys','Now girls','Now total','Target','% to target',
-                  'Girls target','Girls % to target','Net new player pts','Volunteer pts','Coaching ratio pts','First aid pts','Committee pts','Total pts'];
+                  'Girls target','Girls % to target','New player pts','Volunteer pts','Coaching ratio pts','First aid pts','Committee pts','Total pts'];
     const rows = ACTIVE.map(t => { const f = teamFigures(t); return [t.name, f.start.boys, f.start.girls, f.startTotal,
       f.now.boys, f.now.girls, f.nowTotal, t.target, pctTxt(f.pct), t.girlsTarget ?? '', pctTxt(f.girlsPct),
       f.pts.recruits, f.pts.vols, f.pts.ratio, f.pts.firstAid, f.pts.committee, f.pts.total]; }).sort((a,b)=>b[16]-a[16]);
