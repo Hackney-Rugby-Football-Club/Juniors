@@ -1,68 +1,49 @@
-# Hackney RFC — Junior Recruitment Tools
+# Hackney RFC — Junior Team Points 2026/27
 
-Static web tools supporting the Junior Recruitment Plan 2026/27. No build step, no
-dependencies, no server. Each page is a single self-contained HTML file.
+Live site: https://hackney-rugby-football-club.github.io/Juniors/
 
-**Live site:** https://HACKNEY-ORG.github.io/Recruitment-tracker/
+Read-only dashboard. All figures come from Teamo member exports imported by the Chair of Juniors.
+There is no manual entry by team managers.
 
-## Pages
+## Files
 
-| File | Tool | Used by |
-|---|---|---|
-| `index.html` | Landing page linking both tools | Everyone |
-| `bring-a-friend.html` | Prospect tracker — logs friends brought by players and parents, from first contact to joining | Team managers, parents |
-| `team-points.html` | Team points and recruitment tracker — squad numbers, new players, volunteers, bin checks, values points, live ladder | Team managers, Club Safeguarding Officer, Chair of Juniors |
+| File | Purpose |
+|---|---|
+| `index.html` | Dashboard: points ladder, % to target, squads and volunteers |
+| `data.json` | Published figures (aggregated counts per team — no names or personal data) |
+| `team-points.html` | Redirect to `index.html` for old links |
 
-## Data handling
+If `data.json` is absent, the page shows the built-in August 2026 start-of-season baseline.
 
-Both tools store data in the browser's local storage, on the device being used.
+## Updating the figures (Chair of Juniors)
 
-- Nothing is sent to a server. There is no database and no account.
-- Data is **not shared between managers or devices**. A manager updating on a phone
-  will not see those entries on a laptop.
-- Clearing browser data, or using private browsing, loses the entries.
-- **The exported file is the record copy.** Managers export at the end of each month
-  and send the file to the Chair of Juniors, who holds the consolidated position.
+1. Export member data from Teamo as CSV.
+2. Open `https://hackney-rugby-football-club.github.io/Juniors/?admin` → **Rules & data**.
+3. Choose **Start of season** (August export, tick *Roll up one age grade*) or **Latest in-season export**.
+4. **Import Teamo CSV**. Check the import report — especially *Groups not matched to a team*.
+5. **Download data.json**, then upload it to this repository (Add file → Upload files → Commit).
+6. The site republishes within 1–2 minutes.
 
-Bring a Friend holds initials only for prospects who are not yet members — no full
-names, no contact details. Team Points holds the names of registered players, who are
-already recorded in GMS and Teamo.
+Never commit a Teamo CSV to this repository. It is public and the CSV contains personal data.
 
-## Age grades in Team Points 2026/27
+## Scoring (Teamo-measurable categories)
 
-U7, U8, U9, U10, U11 Mixed · U12 Girls · U12, U13, U14, U15, U16 Boys.
+- **Playing numbers** — 5 points for a start-of-season squad above 25, plus 1 per player above 25.
+- **New players** — U7–U11: 1 pt per boy, 5 per girl. U12+: 3 pts per boy, 5 per girl.
+  Net increase per team since the start-of-season export.
+- **Volunteers** — 5 points for a team manager plus 3 or more coaches on Teamo.
+- **% to target** — current players ÷ squad target; girls % uses the girls target.
 
-No U6 age grade and no Colts side this season. The Colts entry is retained in the code
-in `team-points.html` (`dormant:true`, no numbers) so the team can be switched back on
-without rebuilding: set `dormant:false` and enter `start`, `target` and `girlsTarget`.
+Team bins, values points, committee member and club-day volunteer points are not scored.
 
-Start-of-season numbers are pre-populated from the Teamo export of August 2026 and
-assume every 2025/26 player rolls up one age grade and re-registers. Team managers
-confirm the real figure in September.
+## Import rules
 
-## Scoring rules
+- Player = a Teams/Groups entry that is exactly a team name, aged 18 or under.
+- Volunteer = a team name carrying a role marker (e.g. `U9 Mixed (Coach)`): manager → team manager,
+  coach → coach, first aid → first aider, anything else → other volunteer. A `First Aider` = Yes column
+  also counts the person as a first aider for their team.
+- Entries containing "of" (e.g. `Parent of …`) are ignored. Dual registrations are counted once per team.
+- Roll-up (pre-season exports): U6→U7 … U10→U11, U11 Mixed boys→U12 Boys, U11 Mixed girls and U12girls→U12 Girls,
+  U12 Boys→U13 … U15→U16. Colts is dormant this season.
 
-Taken from the club scoring sheet without amendment.
-
-- **Playing numbers at start of season** — 5 points for a squad above 25, plus 1 point
-  for every player above 25.
-- **New players joined** — U7 to U11: 1 point per boy, 5 points per girl. U12 and above:
-  3 points per boy, 5 points per girl. The player must be registered on GMS and Teamo
-  and be paying subs or holding a bursary.
-- **Volunteers** — 5 points for a team manager plus 3 or more coaches. 5 points for a
-  committee member. 1 point per volunteer helping on club days, cafe and similar.
-- **Team bins** — 1 point each month for all equipment retained in the bin with the
-  correct number of balls, bibs and other kit.
-- **Values** — points awarded each month by the Club Safeguarding Officer for anyone
-  living the club values.
-
-## Editing
-
-Open the HTML file and edit directly. Team definitions, targets and scoring rules are
-in the `Reference data` and `Scoring` blocks near the top of the script in
-`team-points.html`. Committing to `main` republishes the site within a minute or two.
-
----
-
-Hackney Rugby Football Club Ltd (06917207) · Registered Charity 1131238 ·
-Spring Hill, London E5 9BL
+Team targets and Teamo name mappings are in the `TEAMS` block at the top of the script in `index.html`.
