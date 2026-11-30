@@ -31,7 +31,8 @@ Never commit a Teamo CSV to this repository. It is public and the CSV contains p
 - **Playing numbers** — 5 points for a start-of-season squad above 25, plus 1 per player above 25.
 - **New players** — U7–U11: 1 pt per boy, 5 per girl. U12+: 3 pts per boy, 5 per girl.
   Net increase per team since the start-of-season export.
-- **Volunteers** — 5 points for a team manager plus 3 or more coaches on Teamo.
+- **Volunteers** — 1 point per volunteer: anyone with a staff role on the team in Teamo, counted once per person.
+- **Players per coach** — total players ÷ coaches (Squads & volunteers tab).
 - **% to target** — current players ÷ squad target; girls % uses the girls target.
 
 Team bins, values points, committee member and club-day volunteer points are not scored.

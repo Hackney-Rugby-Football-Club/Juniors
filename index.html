@@ -198,6 +198,9 @@ function normalise(d){
 /* Scoring — club scoring sheet, Teamo-measurable categories only      */
 /* ------------------------------------------------------------------ */
 const players = x => x.boys + x.girls + (x.other||0);
+// Unique volunteers on a team. The importer records one role per person per team, so this counts each person once.
+const volCount = x => (x.tm||0) + (x.coaches||0) + (x.otherVols||0);
+const ratio = (p, c) => c > 0 ? (p / c).toFixed(1) : '—';
 function playingPoints(n){ return n > 25 ? 5 + (n - 25) : 0; }
 
 function teamFigures(t){
@@ -214,7 +217,7 @@ function teamFigures(t){
   const pts = {
     playing:  playingPoints(players(b)),
     recruits: newBoys * boyPts + newGirls * 5,
-    vols:     volKnown && volSrc.tm >= 1 && volSrc.coaches >= 3 ? 5 : 0,
+    vols:     volKnown ? volCount(volSrc) : 0,
   };
   pts.total = pts.playing + pts.recruits + pts.vols;
   return {
@@ -287,7 +290,7 @@ function renderLadder(){
     <div class="scroll"><table>
       <thead><tr>
         <th style="width:44px">#</th><th>Team</th>
-        <th class="num">Numbers</th><th class="num">New players</th><th class="num">Volunteers</th>
+        <th class="num">Numbers</th><th class="num">New players</th><th class="num">Volunteers (1 pt each)</th>
         <th class="num">Total</th><th class="num">% to target</th>
       </tr></thead>
       <tbody>${rows.map((r,i) => `
@@ -327,15 +330,15 @@ function renderSquads(){
 
   el('view').innerHTML = `
     <h2>Start of season — players and volunteers</h2>
-    <p class="note">Source: ${esc(B.source)}. Volunteer standard per team: 1 team manager and 3 coaches.
+    <p class="note">Source: ${esc(B.source)}. Volunteers are people with any staff role on the team in Teamo, counted once each. Players per coach = total players ÷ coaches.
     ${B.hasVolunteers ? '' : '<b>Volunteer figures appear once the August Teamo export is imported.</b>'}</p>
     <div class="scroll"><table>
       <thead>
-        <tr class="grp"><th></th><th colspan="${hasOther?5:4}">Players</th><th colspan="4">Volunteers</th><th></th></tr>
+        <tr class="grp"><th></th><th colspan="${hasOther?5:4}">Players</th><th colspan="5">Volunteers</th><th colspan="2"></th></tr>
         <tr>
           <th>Team</th><th class="num">Boys</th><th class="num">Girls</th>${hasOther?'<th class="num">Gender not recorded</th>':''}<th class="num">Total</th><th class="num">Target</th>
-          <th class="num">Team mgr</th><th class="num">Coaches</th><th class="num">First aid</th><th class="num">Other</th>
-          <th class="num">% to target</th>
+          <th class="num">Team mgr</th><th class="num">Coaches</th><th class="num">First aid</th><th class="num">Other</th><th class="num">Total (unique)</th>
+          <th class="num">Players per coach</th><th class="num">% to target</th>
         </tr>
       </thead>
       <tbody>${rows.map(({t,f}) => `<tr>
@@ -344,6 +347,8 @@ function renderSquads(){
         <td class="num"><b>${f.startTotal}</b></td><td class="num">${t.target ?? '—'}</td>
         <td class="num">${volCell(f.start.tm,1)}</td><td class="num">${volCell(f.start.coaches,3)}</td>
         <td class="num">${volCell(f.start.firstAid,0)}</td><td class="num">${volCell(f.start.otherVols,0)}</td>
+        <td class="num"><b>${B.hasVolunteers ? volCount(f.start) : '—'}</b></td>
+        <td class="num">${B.hasVolunteers ? ratio(f.startTotal, f.start.coaches) : '—'}</td>
         <td class="num">${t.target ? pctTxt(f.startTotal/t.target*100) : '—'}</td>
       </tr>`).join('')}</tbody>
       <tfoot><tr>
@@ -351,6 +356,8 @@ function renderSquads(){
         <td class="num">${sum(r=>r.f.startTotal)}</td><td class="num">${sum(r=>r.t.target||0)}</td>
         <td class="num">${B.hasVolunteers?sum(r=>r.f.start.tm):'—'}</td><td class="num">${B.hasVolunteers?sum(r=>r.f.start.coaches):'—'}</td>
         <td class="num">${B.hasVolunteers?sum(r=>r.f.start.firstAid):'—'}</td><td class="num">${B.hasVolunteers?sum(r=>r.f.start.otherVols):'—'}</td>
+        <td class="num">${B.hasVolunteers?sum(r=>volCount(r.f.start)):'—'}</td>
+        <td class="num">${B.hasVolunteers?ratio(sum(r=>r.f.startTotal), sum(r=>r.f.start.coaches)):'—'}</td>
         <td class="num">${pctTxt(sum(r=>r.t.target?r.f.startTotal:0)/sum(r=>r.t.target||0)*100)}</td>
       </tr></tfoot>
     </table></div>
@@ -360,11 +367,11 @@ function renderSquads(){
     <p class="note">Source: ${esc(DATA.current.source)}${DATA.current.date ? ', ' + esc(DATA.current.date) : ''}.</p>
     <div class="scroll"><table>
       <thead>
-        <tr class="grp"><th></th><th colspan="3">Players</th><th colspan="2">Change since start</th><th colspan="3">Volunteers</th><th colspan="2">% to target</th></tr>
+        <tr class="grp"><th></th><th colspan="3">Players</th><th colspan="2">Change since start</th><th colspan="5">Volunteers</th><th colspan="2">% to target</th></tr>
         <tr>
           <th>Team</th><th class="num">Boys</th><th class="num">Girls</th><th class="num">Total</th>
           <th class="num">Boys</th><th class="num">Girls</th>
-          <th class="num">Team mgr</th><th class="num">Coaches</th><th class="num">First aid</th>
+          <th class="num">Team mgr</th><th class="num">Coaches</th><th class="num">First aid</th><th class="num">Total (unique)</th><th class="num">Players per coach</th>
           <th class="num">Squad</th><th class="num">Girls</th>
         </tr>
       </thead>
@@ -375,6 +382,7 @@ function renderSquads(){
         <td class="num">${hv?`<span class="${f.now.tm<1?'gap':''}">${f.now.tm}</span>`:'—'}</td>
         <td class="num">${hv?`<span class="${f.now.coaches<3?'gap':''}">${f.now.coaches}</span>`:'—'}</td>
         <td class="num">${hv?f.now.firstAid:'—'}</td>
+        <td class="num"><b>${hv?volCount(f.now):'—'}</b></td><td class="num">${hv?ratio(f.nowTotal, f.now.coaches):'—'}</td>
         <td class="num ${f.pct>=100?'ok':''}">${pctTxt(f.pct)}</td><td class="num">${pctTxt(f.girlsPct)}</td>
       </tr>`; }).join('')}</tbody>
     </table></div>` : ''}`;
@@ -387,7 +395,7 @@ function renderRules(){
     <div class="card"><ul class="rules">
       <li><strong>Playing numbers at start of season</strong> — 5 points for a squad above 25, plus 1 point for every player above 25. Taken from the start-of-season Teamo export.</li>
       <li><strong>New players joined</strong> — U7 to U11: 1 point per boy, 5 points per girl. U12 and above: 3 points per boy, 5 points per girl. Measured as the increase in boys and girls registered on Teamo since the start-of-season export.</li>
-      <li><strong>Volunteers</strong> — 5 points for a team manager plus 3 or more coaches, as recorded on Teamo.</li>
+      <li><strong>Volunteers</strong> — 1 point per volunteer: anyone listed on the team in Teamo in any staff role (coach, manager or other). A person with more than one role on a team counts once.</li>
       <li><strong>% to target</strong> — current registered players divided by the age grade target. Girls % uses the girls target.</li>
     </ul>
     <p class="note" style="margin-bottom:0">Team bin checks, values points, committee member and club-day volunteer points are not scored in this version. New-player points use net change per team: a leaver offsets a joiner.</p></div>
@@ -597,6 +605,7 @@ function parseTeamo(records, rollup){
         if(/^coach/i.test(marker)) role = 'coaches';
         else if(/^manager/i.test(marker)) role = 'tm';
         else if(/^[MC]$/i.test(marker)) role = isTM ? 'tm' : isCoach ? 'coaches' : 'otherVols';   // older export format
+        else if(/^[A-Za-z ]{1,20}$/.test(marker) && !/guardian|parent|child/i.test(marker)) role = 'otherVols';  // e.g. Captain, Helper
         else { log.unmatched[g] = (log.unmatched[g]||0) + 1; return; }
         // Team staff. One role per person per team (team manager takes precedence).
         const id = (map[base].find(x => x.g !== 'girl') || map[base][0]).id;
