@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Junior Team Points — Hackney RFC</title>
+<style>
+  :root{
+    --navy:#002060; --navy-2:#0a3080; --red:#C0392B; --gold:#E8B533;
+    --ink:#14181F; --muted:#5A6472; --line:#D8DEE8; --bg:#F4F6F9; --card:#FFFFFF;
+    --good:#1B7F4B; --warn:#B8860B;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+
+  header.top{background:var(--navy);color:#fff}
+  .top-inner{max-width:1080px;margin:0 auto;padding:14px 16px 0}
+  .brandline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brandline img{width:40px;height:40px}
+  h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.01em}
+  .season{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.08em}
+  .values{margin:8px 0 0;font-size:9.5px;letter-spacing:.28em;color:var(--gold);font-weight:700}
+  nav{display:flex;gap:2px;margin-top:12px;flex-wrap:wrap}
+  nav button{appearance:none;border:0;background:transparent;color:#B9C4DA;font:inherit;font-size:13px;
+    font-weight:600;padding:9px 14px;cursor:pointer;border-bottom:3px solid transparent}
+  nav button:hover{color:#fff}
+  nav button[aria-current="true"]{color:#fff;border-bottom-color:var(--gold)}
+  nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+  h2{font-size:16px;margin:26px 0 10px;color:var(--navy);letter-spacing:.01em}
+  h3{font-size:13px;margin:20px 0 8px;color:var(--red);text-transform:uppercase;letter-spacing:.09em}
+  p.note{color:var(--muted);font-size:13px;margin:6px 0 14px;max-width:80ch}
+  .banner{background:#FFF7E0;border:1px solid #EBD38A;border-radius:6px;padding:10px 14px;margin:16px 0 0;font-size:13px}
+  .banner.local{background:#FCEFED;border-color:#F3D3CE}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:6px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+  thead th{background:var(--navy);color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  thead tr.grp th{background:var(--navy-2);text-align:center;font-size:10.5px}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:nth-child(even){background:#FAFBFD}
+  tfoot td{font-weight:700;background:#EEF1F7;border-top:2px solid var(--navy)}
+  td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .pts{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--navy)}
+  .pos{font-family:var(--mono);font-size:12px;color:#fff;background:var(--navy);border-radius:3px;
+    padding:2px 6px;display:inline-block;min-width:24px;text-align:center}
+  tr.lead .pos{background:var(--gold);color:var(--navy)}
+  .tname{font-weight:650;white-space:nowrap}
+  .gap{color:var(--red);font-weight:700}
+  .ok{color:var(--good);font-weight:700}
+
+  .bar{height:7px;background:#E6EAF1;border-radius:4px;overflow:hidden;min-width:70px;flex:1}
+  .bar > i{display:block;height:100%;background:var(--navy)}
+  .bar.girls > i{background:var(--red)}
+  .bar.done > i{background:var(--good)}
+  .barwrap{display:flex;align-items:center;gap:8px}
+  .barwrap span{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+  .barwrap b{font-family:var(--mono);font-size:12.5px;min-width:40px;text-align:right}
+
+  button.act{appearance:none;border:1px solid var(--navy);background:var(--navy);color:#fff;font:inherit;
+    font-size:13.5px;font-weight:650;padding:8px 14px;border-radius:4px;cursor:pointer}
+  button.act:hover{background:var(--navy-2)}
+  button.ghost{background:#fff;color:var(--navy)}
+  button.ghost:hover{background:#EEF1F7}
+  button.danger{border-color:var(--red);background:#fff;color:var(--red)}
+  .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .inline{display:flex;align-items:center;gap:8px;font-size:13.5px}
+  input[type=checkbox]{width:17px;height:17px;accent-color:var(--navy);margin:0}
+
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 4px}
+  .kpi div{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:5px;padding:10px 12px}
+  .kpi b{display:block;font-family:var(--mono);font-size:22px;color:var(--navy);font-weight:700;line-height:1.2}
+  .kpi span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .kpi small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+
+  .chip{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:3px;
+    background:#EEF1F7;color:var(--navy);border:1px solid var(--line)}
+  .status{font-size:12px;color:var(--muted);margin-top:10px;font-family:var(--mono)}
+  .scroll{overflow-x:auto}
+  ul.rules{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+  ul.rules li{margin-bottom:5px}
+  pre.report{background:#0f1a33;color:#dfe6f3;font-size:12px;padding:12px;border-radius:5px;overflow:auto;max-height:320px}
+  footer{margin-top:36px;padding-top:14px;border-top:2px solid var(--gold);color:var(--muted);font-size:11.5px;text-align:center}
+  @media (max-width:760px){ .kpi{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brandline">
+      <img src="data:image/jpeg;base64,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2hARxx94DtVGbwv478KReZ4c8T3s8CcmBJWTH/bMkq38/aqlt8ZPiRpreXcXMF0U+UrcWqAj67dpqZUakd0aU69KorxkdH4vsbbQPEeqpare6JNFYx2duk9ib601WJUCqown7tsAA9ec9DmrfhvTfEV98QNPXT5E8L3i+F081fsf2hEHnD92FdvlzlW5JI6VkwftEeK0/wCPnw/p0n/XJJU/mxq8n7RurBAH8JRlu5Fw4H5bazNil4dsdStj4eaWCaaay8azQSyxxkDa4iDOR2BOfbArf8CfDrUta0GXTdb1G+s9FsdXkaPSzZrF52whg4kPzFCSRxxwcHvWNN+0X4gbd5Hhm1TP3d7yNj64xmsq7+O3j68BFvbabZjsY7ckj/vtj/Kmk3sJtLc9u+IPhXUPEsOhz6S9vHf6XqcV4jTuVXYudwyAe+3t2rlfEXgu2gS4t/FfxDA0Kefz2tLqKJJ3AIYJ5xO4jI6ACvMrW/8Aih42OZfEF3Batw0qP5CY+kYG6tnT/hBppuBJqV9eajOx5A+QOffqx/OtY4epLZHPUxdGnpKR13iP46+D7WJLPS9Pl1yWNh5KmLZEGHTBcbsjsQp+tYcU/wAWfig5RXHhzR2+8ygxEj0z/rGPtwDmvQvC/wAN9J0dVkXT4Lb0VFy5/wB5zz+Ga7qONIo1SNQqKMBVGAKmcFDS92VSqyqaqNl57/d/XoefeD/g34Y8KNHdSQnVNSU7vtV2oIVvVE6L9Tkj1r0Oiiszc8v8Q/AjwprV+99aPdaTO53FbRl8vd6hSOPwIFTeH/gf4T0S/W/uRdatdK28NfOGUN67QAD/AMCzXpVFAB0ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAqOaCK4iMc0auh6hhmpKKE7aoTSaszl9Q8LEZksXyP+eTn+R/xrhte8KWGqMyajZmO4AwJVG2Qfj3/AByK9hqG5tILuPZcRLIvuOn0Pauyni5LSep51bLot81J8r/A+YdX+HWo2ZaTT3W8hHO37sg/Dofw/KuQnt5raVoriJ4pF6o6lSPwNfVt74UBy1nNj/Yk/oa5+60K4FxGJ9PMkin923l78H2NdkKsJ/CzjlKtR/ix+Z4ZpPg/WdXKtHbGGE/8tZ/lX8O5/AV32i+ANL03bLd/6bcDn94MIPovf8c16TZ+GLufDXDLAnoeW/KuisdFsrHDRxb5B/y0fk/h6VM8RTh1uVGlia+y5Ucvp3h26uwpZPs8AHBYc49hXVWGlWmnL+5TMneRuWP+FXqK4auJnPTZHfQwNOlq9X3Ciiiuc7QooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z" alt="Hackney RFC">
+      <h1>Hackney RFC — Junior Team Points</h1>
+      <span class="season">SEASON 2026/27</span>
+    </div>
+    <p class="values">INCLUSIVE &nbsp; FRIENDSHIP &nbsp; COMMUNITY &nbsp; RESPECT &nbsp; WELCOMING</p>
+    <nav id="nav">
+      <button data-view="ladder" aria-current="true">Ladder</button>
+      <button data-view="squads">Squads &amp; volunteers</button>
+      <button data-view="rules">Rules &amp; data</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="banner"></div>
+  <main id="view"></main>
+  <footer>
+    Hackney Rugby Football Club Ltd (06917207) · Registered Charity 1131238 · Spring Hill, London E5 9BL<br>
+    Figures are taken from Teamo member exports, imported by the Chair of Juniors. Read-only — no manual entry.
+  </footer>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ */
+/* Reference data                                                      */
+/* ------------------------------------------------------------------ */
+// band: 'minis' = U7-U11 (boy 1 pt), 'youth' = U12 and above (boy 3 pts). Girls always 5 pts.
+// teamo: lower-case, space-free Teamo team names that map to this team.
+// prev:  2025/26 Teamo team(s) that roll up into this team (used for pre-season exports).
+const TEAMS = [
+  // U6: no targets set for 2026/27. Shown for numbers and volunteers; excluded from % to target.
+  {id:'u6',   name:'U6 Mixed',  band:'minis', target:null, girlsTarget:null, teamo:['u6mixed'], prev:[]},
+  {id:'u7',   name:'U7 Mixed',  band:'minis', target:30, girlsTarget:10, teamo:['u7mixed'],  prev:['u6mixed']},
+  {id:'u8',   name:'U8 Mixed',  band:'minis', target:30, girlsTarget:10, teamo:['u8mixed'],  prev:['u7mixed']},
+  {id:'u9',   name:'U9 Mixed',  band:'minis', target:30, girlsTarget:10, teamo:['u9mixed'],  prev:['u8mixed']},
+  {id:'u10',  name:'U10 Mixed', band:'minis', target:30, girlsTarget:10, teamo:['u10mixed'], prev:['u9mixed']},
+  {id:'u11',  name:'U11 Mixed', band:'minis', target:30, girlsTarget:10, teamo:['u11mixed'], prev:['u10mixed']},
+  {id:'u12g', name:'U12 Girls', band:'youth', target:25, girlsTarget:25, teamo:['u12girls'], prev:['u12girls','u11mixed:girl']},
+  {id:'u12',  name:'U12 Boys',  band:'youth', target:30, girlsTarget:null, teamo:['u12boys'], prev:['u11mixed:boy']},
+  {id:'u13',  name:'U13 Boys',  band:'youth', target:30, girlsTarget:null, teamo:['u13boys'], prev:['u12boys']},
+  {id:'u14',  name:'U14 Boys',  band:'youth', target:30, girlsTarget:null, teamo:['u14boys'], prev:['u13boys']},
+  {id:'u15',  name:'U15 Boys',  band:'youth', target:25, girlsTarget:null, teamo:['u15boys'], prev:['u14boys']},
+  {id:'u16',  name:'U16 Boys',  band:'youth', target:25, girlsTarget:null, teamo:['u16boys'], prev:['u15boys']},
+  // No Colts side in 2026/27. Set dormant:false and a target to switch back on.
+  {id:'colts',name:'Colts',     band:'youth', target:null, girlsTarget:null, teamo:['colts'], prev:['u16boys'], dormant:true},
+];
+const ACTIVE = TEAMS.filter(t => !t.dormant);
+
+// Volunteers on more than one age-grade team count once, on their HOME team. The importer picks it:
+//   1. a team where they hold a Coach role, else any team they are staff on;
+//   2. among those, a team their own child plays in (from Teamo's "Father of X (U10 Mixed)" text);
+//   3. if still more than one, the first listed, flagged in the import report.
+// Exceptions below override the rule. Matched on first + last name.
+const HOME_TEAM_EXCEPTIONS = [
+  {name:'Mary Impey', team:'u6', role:'tm', reason:'Club Safeguarding Officer; volunteers as U6 team manager only'},
+];
+
+// Start-of-season default: Teamo export, August 2026 (memberData-1787222521408.csv),
+// rolled up one age grade. Players only — volunteers populate when the August file is imported.
+const DEFAULT_DATA = {
+  updated: '2026-08-20',
+  baseline: {
+    source: 'Teamo export, August 2026 (rolled up one age grade)',
+    date: '2026-08-20',
+    hasVolunteers: false,
+    teams: {
+      u7:{boys:10,girls:0},  u8:{boys:22,girls:2},  u9:{boys:27,girls:0},
+      u10:{boys:12,girls:2}, u11:{boys:27,girls:2}, u12g:{boys:0,girls:7},
+      u12:{boys:26,girls:0}, u13:{boys:30,girls:0}, u14:{boys:24,girls:0},
+      u15:{boys:16,girls:0}, u16:{boys:27,girls:0}
+    }
+  },
+  current: null
+};
+
+const LOCAL_KEY = 'hrfc-team-points-2026-27-v2';
+const ADMIN = new URLSearchParams(location.search).has('admin');
+
+/* ------------------------------------------------------------------ */
+/* Data loading: published data.json, else built-in default.          */
+/* Admin may preview an unpublished import held in this browser only. */
+/* ------------------------------------------------------------------ */
+let DATA = DEFAULT_DATA, dataSource = 'default', localPreview = false;
+
+async function loadData(){
+  try{
+    const r = await fetch('data.json', {cache:'no-store'});
+    if(r.ok){ DATA = normalise(await r.json()); dataSource = 'published'; }
+  }catch(e){ /* opened from file, or no data.json yet */ }
+  if(ADMIN){
+    try{
+      const raw = localStorage.getItem(LOCAL_KEY);
+      if(raw){ DATA = normalise(JSON.parse(raw)); localPreview = true; }
+    }catch(e){}
+  }
+}
+
+function normalise(d){
+  const blank = () => ({boys:0, girls:0, other:0, tm:0, coaches:0, firstAid:0, otherVols:0});
+  const fix = snap => {
+    if(!snap) return null;
+    const teams = {};
+    TEAMS.forEach(t => teams[t.id] = Object.assign(blank(), (snap.teams||{})[t.id] || {}));
+    return {source: snap.source || '', date: snap.date || '', hasVolunteers: !!snap.hasVolunteers, teams};
+  };
+  return {updated: d.updated || '', baseline: fix(d.baseline) || fix(DEFAULT_DATA.baseline), current: fix(d.current)};
+}
+
+/* ------------------------------------------------------------------ */
+/* Scoring — club scoring sheet, Teamo-measurable categories only      */
+/* ------------------------------------------------------------------ */
+const players = x => x.boys + x.girls + (x.other||0);
+// Unique volunteers on a team. The importer records one role per person per team, so this counts each person once.
+const volCount = x => (x.tm||0) + (x.coaches||0) + (x.otherVols||0);
+const ratio = (p, c) => c > 0 ? (p / c).toFixed(1) : '—';
+function playingPoints(n){ return n > 25 ? 5 + (n - 25) : 0; }
+
+function teamFigures(t){
+  const b = DATA.baseline.teams[t.id];
+  const c = DATA.current ? DATA.current.teams[t.id] : b;
+  const volSrc = DATA.current && DATA.current.hasVolunteers ? c : b;
+  const volKnown = (DATA.current && DATA.current.hasVolunteers) || DATA.baseline.hasVolunteers;
+  const hasG = x => x.boys + x.girls > 0;
+  const genderKnown = hasG(b) && hasG(c);
+  const boyPts = t.band === 'minis' ? 1 : 3;
+  // Where gender is missing for this team, new players are scored at the boy rate on total change.
+  const newBoys  = genderKnown ? Math.max(0, c.boys  - b.boys)  : Math.max(0, players(c) - players(b));
+  const newGirls = genderKnown ? Math.max(0, c.girls - b.girls) : 0;
+  const pts = {
+    playing:  playingPoints(players(b)),
+    recruits: newBoys * boyPts + newGirls * 5,
+    vols:     volKnown ? volCount(volSrc) : 0,
+  };
+  pts.total = pts.playing + pts.recruits + pts.vols;
+  return {
+    start: b, now: c, vol: volSrc, volKnown,
+    startTotal: players(b), nowTotal: players(c),
+    newBoys, newGirls, pts,
+    pct: t.target ? players(c) / t.target * 100 : null,
+    girlsPct: t.girlsTarget && hasG(c) ? c.girls / t.girlsTarget * 100 : null,
+    genderKnown,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Rendering                                                           */
+/* ------------------------------------------------------------------ */
+const el = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pctTxt = p => p === null ? '—' : Math.round(p) + '%';
+let view = 'ladder';
+
+function bar(value, target, cls){
+  const pct = target > 0 ? value / target * 100 : 0;
+  const done = target > 0 && value >= target ? ' done' : '';
+  return `<div class="barwrap"><div class="bar ${cls||''}${done}"><i style="width:${Math.min(100,pct)}%"></i></div>
+          <span>${value}/${target}</span><b class="${pct>=100?'ok':''}">${Math.round(pct)}%</b></div>`;
+}
+
+function asAt(){
+  const s = DATA.current || DATA.baseline;
+  return `${esc(s.source)}${s.date ? ' · ' + esc(new Date(s.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})) : ''}`;
+}
+
+function renderBanner(){
+  let h = '';
+  if(localPreview) h += `<div class="banner local"><b>Local preview.</b> This view shows an import held in this browser only. Download <code>data.json</code> from Rules &amp; data and upload it to the repository to publish it.</div>`;
+  if(!DATA.current) h += `<div class="banner">Showing start-of-season figures only. No in-season Teamo export has been published yet, so new-player points are zero.</div>`;
+  el('banner').innerHTML = h;
+}
+
+function render(){
+  renderBanner();
+  if(view === 'ladder') renderLadder();
+  else if(view === 'squads') renderSquads();
+  else renderRules();
+  document.querySelectorAll('#nav button').forEach(b =>
+    b.setAttribute('aria-current', String(b.dataset.view === view)));
+}
+
+/* ---------------- Ladder ---------------- */
+function renderLadder(){
+  const rows = ACTIVE.map(t => ({t, f: teamFigures(t)}))
+    .sort((a,b) => b.f.pts.total - a.f.pts.total || (b.f.pct||0) - (a.f.pct||0) || a.t.name.localeCompare(b.t.name));
+  const tot = k => rows.reduce((a,r)=>a+k(r),0);
+  const nowAll = tot(r=>r.f.nowTotal), target = tot(r=>r.t.target||0), nowTargeted = tot(r=>r.t.target?r.f.nowTotal:0);
+  const gk = rows.filter(r => r.t.girlsTarget && r.f.now.boys + r.f.now.girls > 0);
+  const girlsNow = gk.reduce((a,r)=>a+r.f.now.girls,0), girlsTarget = gk.reduce((a,r)=>a+(r.t.girlsTarget||0),0);
+  const girlsMissing = rows.filter(r => r.t.girlsTarget).length - gk.length;
+  const newAll = tot(r=>r.f.newBoys + r.f.newGirls);
+
+  el('view').innerHTML = `
+    <div class="kpi">
+      <div><b>${nowAll}</b><span>Players now</span><small>Start of season ${tot(r=>r.f.startTotal)}</small></div>
+      <div><b>${pctTxt(nowTargeted/target*100)}</b><span>Of combined target</span><small>${nowTargeted} / ${target}${nowTargeted!==nowAll?' · excl. teams without a target':''}</small></div>
+      <div><b>${girlsTarget ? pctTxt(girlsNow/girlsTarget*100) : '—'}</b><span>Of girls target</span><small>${girlsNow} / ${girlsTarget}${girlsMissing ? ` · excl. ${girlsMissing} team${girlsMissing>1?'s':''} without gender data` : ''}</small></div>
+      <div><b>${newAll}</b><span>Net new players</span><small>Since start of season</small></div>
+    </div>
+    <p class="status">As at: ${asAt()}</p>
+
+    <h2>Points ladder</h2>
+    <div class="scroll"><table>
+      <thead><tr>
+        <th style="width:44px">#</th><th>Team</th>
+        <th class="num">Numbers</th><th class="num">New players</th><th class="num">Volunteers (1 pt each)</th>
+        <th class="num">Total</th><th class="num">% to target</th>
+      </tr></thead>
+      <tbody>${rows.map((r,i) => `
+        <tr class="${i===0 && r.f.pts.total>0 ? 'lead':''}">
+          <td><span class="pos">${i+1}</span></td>
+          <td class="tname">${esc(r.t.name)}</td>
+          <td class="num">${r.f.pts.playing}</td><td class="num">${r.f.pts.recruits}</td>
+          <td class="num">${r.f.volKnown ? r.f.pts.vols : '<span class="chip">pending</span>'}</td>
+          <td class="num pts">${r.f.pts.total}</td>
+          <td class="num ${r.f.pct>=100?'ok':''}">${pctTxt(r.f.pct)}</td>
+        </tr>`).join('')}</tbody>
+    </table></div>
+
+    <h2>Progress to target</h2>
+    <div class="scroll"><table>
+      <thead><tr>
+        <th>Team</th><th class="num">Start</th><th class="num">Now</th><th class="num">Change</th>
+        <th style="width:30%">Squad v target</th><th style="width:26%">Girls v target</th>
+      </tr></thead>
+      <tbody>${ACTIVE.map(t => { const f = teamFigures(t); const d = f.nowTotal - f.startTotal; return `<tr>
+          <td class="tname">${esc(t.name)}</td>
+          <td class="num">${f.startTotal}</td><td class="num">${f.nowTotal}</td>
+          <td class="num ${d<0?'gap':''}">${d>0?'+':''}${d}</td>
+          <td>${t.target ? bar(f.nowTotal, t.target) : '<span class="chip">no target set</span>'}</td>
+          <td>${!t.girlsTarget ? '<span class="chip">n/a</span>' : (f.now.boys + f.now.girls === 0) ? '<span class="chip">gender not recorded</span>' : bar(f.now.girls, t.girlsTarget, 'girls') + (f.now.other ? `<span class="chip">+${f.now.other} gender not recorded</span>` : '')}</td>
+        </tr>`; }).join('')}</tbody>
+    </table></div>`;
+}
+
+/* ---------------- Squads and volunteers ---------------- */
+function renderSquads(){
+  const B = DATA.baseline;
+  const rows = ACTIVE.map(t => ({t, f: teamFigures(t)}));
+  const sum = k => rows.reduce((a,r)=>a+k(r),0);
+  const hasOther = rows.some(r => r.f.start.other > 0);
+  const volCell = (n, min) => !B.hasVolunteers ? '—' : `<span class="${min && n<min?'gap':''}">${n}</span>`;
+
+  el('view').innerHTML = `
+    <h2>Start of season — players and volunteers</h2>
+    <p class="note">Source: ${esc(B.source)}. Volunteers are people with any staff role on the team in Teamo, counted once each. Players per coach = total players ÷ coaches.
+    ${B.hasVolunteers ? '' : '<b>Volunteer figures appear once the August Teamo export is imported.</b>'}</p>
+    <div class="scroll"><table>
+      <thead>
+        <tr class="grp"><th></th><th colspan="${hasOther?5:4}">Players</th><th colspan="5">Volunteers</th><th colspan="2"></th></tr>
+        <tr>
+          <th>Team</th><th class="num">Boys</th><th class="num">Girls</th>${hasOther?'<th class="num">Gender not recorded</th>':''}<th class="num">Total</th><th class="num">Target</th>
+          <th class="num">Team mgr</th><th class="num">Coaches</th><th class="num">First aid</th><th class="num">Other</th><th class="num">Total (unique)</th>
+          <th class="num">Players per coach</th><th class="num">% to target</th>
+        </tr>
+      </thead>
+      <tbody>${rows.map(({t,f}) => `<tr>
+        <td class="tname">${esc(t.name)}</td>
+        <td class="num">${f.start.boys}</td><td class="num">${f.start.girls}</td>${hasOther?`<td class="num">${f.start.other}</td>`:''}
+        <td class="num"><b>${f.startTotal}</b></td><td class="num">${t.target ?? '—'}</td>
+        <td class="num">${volCell(f.start.tm,1)}</td><td class="num">${volCell(f.start.coaches,3)}</td>
+        <td class="num">${volCell(f.start.firstAid,0)}</td><td class="num">${volCell(f.start.otherVols,0)}</td>
+        <td class="num"><b>${B.hasVolunteers ? volCount(f.start) : '—'}</b></td>
+        <td class="num">${B.hasVolunteers ? ratio(f.startTotal, f.start.coaches) : '—'}</td>
+        <td class="num">${t.target ? pctTxt(f.startTotal/t.target*100) : '—'}</td>
+      </tr>`).join('')}</tbody>
+      <tfoot><tr>
+        <td>Total</td><td class="num">${sum(r=>r.f.start.boys)}</td><td class="num">${sum(r=>r.f.start.girls)}</td>${hasOther?`<td class="num">${sum(r=>r.f.start.other)}</td>`:''}
+        <td class="num">${sum(r=>r.f.startTotal)}</td><td class="num">${sum(r=>r.t.target||0)}</td>
+        <td class="num">${B.hasVolunteers?sum(r=>r.f.start.tm):'—'}</td><td class="num">${B.hasVolunteers?sum(r=>r.f.start.coaches):'—'}</td>
+        <td class="num">${B.hasVolunteers?sum(r=>r.f.start.firstAid):'—'}</td><td class="num">${B.hasVolunteers?sum(r=>r.f.start.otherVols):'—'}</td>
+        <td class="num">${B.hasVolunteers?sum(r=>volCount(r.f.start)):'—'}</td>
+        <td class="num">${B.hasVolunteers?ratio(sum(r=>r.f.startTotal), sum(r=>r.f.start.coaches)):'—'}</td>
+        <td class="num">${pctTxt(sum(r=>r.t.target?r.f.startTotal:0)/sum(r=>r.t.target||0)*100)}</td>
+      </tr></tfoot>
+    </table></div>
+
+    ${DATA.current ? `
+    <h2>Latest Teamo export — players and volunteers</h2>
+    <p class="note">Source: ${esc(DATA.current.source)}${DATA.current.date ? ', ' + esc(DATA.current.date) : ''}.</p>
+    <div class="scroll"><table>
+      <thead>
+        <tr class="grp"><th></th><th colspan="3">Players</th><th colspan="2">Change since start</th><th colspan="5">Volunteers</th><th colspan="2">% to target</th></tr>
+        <tr>
+          <th>Team</th><th class="num">Boys</th><th class="num">Girls</th><th class="num">Total</th>
+          <th class="num">Boys</th><th class="num">Girls</th>
+          <th class="num">Team mgr</th><th class="num">Coaches</th><th class="num">First aid</th><th class="num">Total (unique)</th><th class="num">Players per coach</th>
+          <th class="num">Squad</th><th class="num">Girls</th>
+        </tr>
+      </thead>
+      <tbody>${rows.map(({t,f}) => { const db=f.now.boys-f.start.boys, dg=f.now.girls-f.start.girls, hv=DATA.current.hasVolunteers; return `<tr>
+        <td class="tname">${esc(t.name)}</td>
+        <td class="num">${f.now.boys}</td><td class="num">${f.now.girls}</td><td class="num"><b>${f.nowTotal}</b></td>
+        <td class="num ${db<0?'gap':''}">${db>0?'+':''}${db}</td><td class="num ${dg<0?'gap':''}">${dg>0?'+':''}${dg}</td>
+        <td class="num">${hv?`<span class="${f.now.tm<1?'gap':''}">${f.now.tm}</span>`:'—'}</td>
+        <td class="num">${hv?`<span class="${f.now.coaches<3?'gap':''}">${f.now.coaches}</span>`:'—'}</td>
+        <td class="num">${hv?f.now.firstAid:'—'}</td>
+        <td class="num"><b>${hv?volCount(f.now):'—'}</b></td><td class="num">${hv?ratio(f.nowTotal, f.now.coaches):'—'}</td>
+        <td class="num ${f.pct>=100?'ok':''}">${pctTxt(f.pct)}</td><td class="num">${pctTxt(f.girlsPct)}</td>
+      </tr>`; }).join('')}</tbody>
+    </table></div>` : ''}`;
+}
+
+/* ---------------- Rules and data ---------------- */
+function renderRules(){
+  el('view').innerHTML = `
+    <h2>Scoring rules</h2>
+    <div class="card"><ul class="rules">
+      <li><strong>Playing numbers at start of season</strong> — 5 points for a squad above 25, plus 1 point for every player above 25. Taken from the start-of-season Teamo export.</li>
+      <li><strong>New players joined</strong> — U7 to U11: 1 point per boy, 5 points per girl. U12 and above: 3 points per boy, 5 points per girl. Measured as the increase in boys and girls registered on Teamo since the start-of-season export.</li>
+      <li><strong>Volunteers</strong> — 1 point per volunteer: anyone listed on the team in Teamo in any staff role (coach, manager or other). Each person counts once, on their home team only: a team where they coach, preferring their own child's team. Exceptions are set by the Chair of Juniors.</li>
+      <li><strong>% to target</strong> — current registered players divided by the age grade target. Girls % uses the girls target.</li>
+    </ul>
+    <p class="note" style="margin-bottom:0">Team bin checks, values points, committee member and club-day volunteer points are not scored in this version. New-player points use net change per team: a leaver offsets a joiner.</p></div>
+
+    <h2>Targets</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Team</th><th class="num">Squad target</th><th class="num">Girls target</th><th class="num">Points per boy</th></tr></thead>
+      <tbody>${TEAMS.map(t=>`<tr><td class="tname">${esc(t.name)}${t.dormant?' <span class="chip">no team this season</span>':''}</td>
+        <td class="num">${t.target ?? '—'}</td><td class="num">${t.girlsTarget ?? '—'}</td>
+        <td class="num">${t.dormant?'—':(t.band==='minis'?1:3)}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="status">Published data last updated: ${esc(DATA.updated || '—')} · Source: ${dataSource === 'published' ? 'data.json' : 'built-in August baseline'}${localPreview ? ' · LOCAL PREVIEW' : ''}</p>
+    ${ADMIN ? adminPanel() : ''}`;
+  if(ADMIN) wireAdmin();
+}
+
+/* ------------------------------------------------------------------ */
+/* Admin: Teamo CSV import (Chair of Juniors only, ?admin in the URL)  */
+/* ------------------------------------------------------------------ */
+function adminPanel(){
+  return `
+    <h2>Administrator — import Teamo export</h2>
+    <div class="card">
+      <p class="note">Import the Teamo member data export (CSV or Excel). Only aggregated counts per team are kept — no names or personal data.
+      Download <code>data.json</code> and upload it to the repository to publish to everyone.</p>
+      <div class="row-actions">
+        <label class="inline"><input type="radio" name="slot" value="baseline"> Start of season (August export)</label>
+        <label class="inline"><input type="radio" name="slot" value="current" checked> Latest in-season export</label>
+      </div>
+      <div class="row-actions">
+        <label class="inline"><input type="checkbox" id="rollup"> Roll up one age grade (export taken before Teamo new-season setup)</label>
+      </div>
+      <div class="row-actions">
+        <button class="act" id="impCsv">Import Teamo file (CSV or Excel)</button>
+        <button class="act ghost" id="expJson">Download data.json</button>
+        <button class="act ghost" id="expCsv">Download ladder CSV</button>
+        <button class="act danger" id="clearLocal">Discard local preview</button>
+      </div>
+      <input type="file" id="file" accept=".csv,.xlsx,.xls" style="display:none">
+      <pre class="report" id="report" hidden></pre>
+    </div>`;
+}
+
+function wireAdmin(){
+  const slotRadios = document.querySelectorAll('input[name=slot]');
+  slotRadios.forEach(r => r.onchange = () => { el('rollup').checked = r.value === 'baseline' && r.checked; });
+  el('impCsv').onclick = () => el('file').click();
+  el('file').onchange = async e => {
+    const f = e.target.files[0]; if(!f) return;
+    const slot = document.querySelector('input[name=slot]:checked').value;
+    const roll = el('rollup').checked;
+    try{
+      const res = parseTeamo(toRecords(await readGrid(f)), roll);
+      const snap = {source: `Teamo export ${f.name}${roll?' (rolled up one age grade)':''}`,
+                    date: new Date((f.name.match(/(\d{13})/)||[])[1] ? +f.name.match(/(\d{13})/)[1] : (f.lastModified || Date.now())).toISOString().slice(0,10),
+                    hasVolunteers: res.volunteersFound > 0, teams: res.teams};
+      const next = JSON.parse(JSON.stringify(DATA));
+      next[slot] = snap; next.updated = new Date().toISOString().slice(0,10);
+      DATA = normalise(next); localPreview = true;
+      try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(DATA)); }catch(err){}
+      render();
+      const rep = el('report'); rep.hidden = false; rep.textContent = res.report;
+    }catch(err){ alert('Import failed: ' + err.message); }
+    e.target.value = '';
+  };
+  el('expJson').onclick = () => download(JSON.stringify(DATA, null, 2), 'data.json', 'application/json');
+  el('expCsv').onclick = () => {
+    const head = ['Team','Start boys','Start girls','Start total','Now boys','Now girls','Now total','Target','% to target',
+                  'Girls target','Girls % to target','Numbers pts','New player pts','Volunteer pts','Total pts'];
+    const rows = ACTIVE.map(t => { const f = teamFigures(t); return [t.name, f.start.boys, f.start.girls, f.startTotal,
+      f.now.boys, f.now.girls, f.nowTotal, t.target, pctTxt(f.pct), t.girlsTarget ?? '', pctTxt(f.girlsPct),
+      f.pts.playing, f.pts.recruits, f.pts.vols, f.pts.total]; }).sort((a,b)=>b[14]-a[14]);
+    const csv = [head, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    download(csv, 'hackney-rfc-team-points-2026-27.csv', 'text/csv');
+  };
+  el('clearLocal').onclick = async () => {
+    try{ localStorage.removeItem(LOCAL_KEY); }catch(e){}
+    DATA = DEFAULT_DATA; dataSource = 'default'; localPreview = false;
+    await loadData(); render();
+  };
+}
+
+/* CSV parser (handles quoted fields, embedded commas and newlines) */
+function parseCSVRows(text){
+  const rows = []; let row = [], f = '', q = false;
+  text = text.replace(/^﻿/, '');
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){
+      if(c === '"'){ if(text[i+1] === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if(c === '"') q = true;
+    else if(c === ','){ row.push(f); f = ''; }
+    else if(c === '\n' || c === '\r'){
+      if(c === '\r' && text[i+1] === '\n') i++;
+      row.push(f); rows.push(row); row = []; f = '';
+    } else f += c;
+  }
+  if(f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+
+/* Turn a grid of cells into records. The header row is the first row containing "Teams/Groups"
+   (Teamo Excel exports have a title row above it). */
+function toRecords(grid){
+  const hi = grid.findIndex(r => r.some(v => /^teams?\s*\/\s*groups?$/i.test(String(v ?? '').trim())));
+  if(hi < 0) throw new Error('No "Teams/Groups" column found. Is this a Teamo member data export?');
+  const head = grid[hi].map(h => String(h ?? '').trim());
+  const rows = grid.slice(hi + 1).filter(r => r.some(v => String(v ?? '').trim() !== ''))
+    .map(r => Object.fromEntries(head.map((h,i) => [h, String(r[i] ?? '').trim()])));
+  return {head, rows};
+}
+
+/* Excel support: SheetJS is loaded on demand, only when an .xlsx file is chosen. */
+function loadSheetJS(){
+  if(window.XLSX) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onload = ok; s.onerror = () => fail(new Error('Could not load the Excel reader. Save the file as CSV and import that instead.'));
+    document.head.appendChild(s);
+  });
+}
+async function readGrid(file){
+  if(/\.xlsx?$/i.test(file.name)){
+    await loadSheetJS();
+    const wb = XLSX.read(await file.arrayBuffer(), {type:'array', cellDates:false, raw:false});
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
+  }
+  return parseCSVRows(await file.text());
+}
+
+const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+/* Teamo format (from the July 2026 export):
+   - Teams/Groups is a comma-separated list of groups, followed by relationship text,
+     e.g. "U11 Mixed(M) Father of A Player (U11 Mixed)  - Club Teamo Admin".
+   - A player is listed on a team by its plain name: "U14 Boys".
+   - Team staff carry a marker: "U14 Boys(M)" or "(C)".
+   - The staff role comes from club-wide groups: "Team Manager", "Junior Coaches", "First Aiders". */
+function cleanGroups(raw){
+  let s = String(raw || '').replace(/-\s*Club Teamo Admin/gi, '');
+  // Relationship text ("Father of X (U9 Mixed)") always follows the person's own groups: cut from there.
+  const rel = s.search(/\b[A-Za-z-]+\s+of\s/i);
+  if(rel >= 0) s = s.slice(0, rel);
+  // Split on commas outside brackets.
+  const out = []; let cur = '', depth = 0;
+  for(const ch of s){
+    if(ch === '(') depth++; else if(ch === ')') depth = Math.max(0, depth - 1);
+    if(ch === ',' && depth === 0){ out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur);
+  return out.map(x => x.replace(/\s+/g,' ').trim()).filter(Boolean);
+}
+
+/* Teams of the person's own children, from relationship text such as "Father of X (U10 Mixed, U12girls)". */
+function childTeamsWith(map){
+  return raw => {
+    const out = new Set(), s = String(raw || '');
+    const start = s.search(/\b[A-Za-z-]+\s+of\s/i);
+    if(start < 0) return out;
+    (s.slice(start).match(/\(([^()]*)\)/g) || []).forEach(br => br.slice(1,-1).split(',').forEach(x => {
+      const k = norm(x); (map[k] || []).forEach(m => out.add(m.id));
+    }));
+    return out;
+  };
+}
+
+function parseTeamo(records, rollup){
+  const {head, rows} = records;
+  const col = re => head.find(h => re.test(h));
+  const cTeams = col(/^teams?\s*\/\s*groups?$/i);
+  const cGender = col(/^(gender|sex)$/i);
+  const cAge = col(/^age$/i);
+  const cDob = col(/^(dob|date of birth)$/i);
+  const cFA = col(/^first\s*aider$/i);
+  const cFirst = col(/^first\s*name$/i), cLast = col(/^(last\s*name|surname)$/i);
+  const nameOf = r => [cFirst ? r[cFirst] : '', cLast ? r[cLast] : ''].join(' ').trim();
+  const overrideFor = r => {
+    const n = norm((cFirst ? r[cFirst] : '') + (cLast ? r[cLast] : ''));
+    return n ? HOME_TEAM_EXCEPTIONS.find(o => norm(o.name) === n) : null;
+  };
+
+  const map = {};
+  TEAMS.forEach(t => (rollup ? t.prev : t.teamo).forEach(k => {
+    const [name, g] = k.split(':'); (map[name] = map[name] || []).push({id:t.id, g: g || null});
+  }));
+
+  const childTeams = childTeamsWith(map);
+  const teams = {}; TEAMS.forEach(t => teams[t.id] = {boys:0,girls:0,other:0,tm:0,coaches:0,firstAid:0,otherVols:0});
+  const log = {players:0, staff:0, adults:0, noGender:0, unmatched:{}, otherGroups:{}, overrides:[], multi:[]};
+
+  const ageOf = r => {
+    if(cAge && r[cAge] !== '' && !isNaN(+r[cAge])) return +r[cAge];
+    if(cDob && r[cDob]){
+      const m = r[cDob].match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+      if(m){ const d = new Date(+(m[3].length===2?'20'+m[3]:m[3]), +m[2]-1, +m[1]); return Math.floor((Date.now()-d)/31557600000); }
+    }
+    return null;
+  };
+  const genderOf = r => {
+    const g = norm(cGender ? r[cGender] : '');
+    if(/^(f|female|girl|woman)$/.test(g)) return 'girl';
+    if(/^(m|male|boy|man)$/.test(g)) return 'boy';
+    return null;
+  };
+  const CLUB_ROLE_GROUPS = new Set(['teammanager','juniorcoaches','firstaiders']);
+
+  rows.forEach(r => {
+    const groups = cleanGroups(r[cTeams]);
+    if(!groups.length) return;
+    const names = new Set(groups.map(g => norm(g.replace(/\(.*$/, ''))));
+    const isTM = names.has('teammanager'), isCoach = names.has('juniorcoaches'), isFA = names.has('firstaiders');
+    const age = ageOf(r), gender = genderOf(r);
+    const done = new Set(), staffRole = {}, coachTeams = new Set();
+    const ov = overrideFor(r);
+    const faCol = cFA ? /^(y|yes|true|1|x|first\s*aider)$/i.test(r[cFA]) : false;
+
+    groups.forEach(g => {
+      const m = g.match(/^(.*?)\s*\(([^)]*)\)?\s*$/);
+      const base = norm(m ? m[1] : g), marker = m ? m[2].trim() : '';
+      if(!map[base]){
+        if(!CLUB_ROLE_GROUPS.has(base)) log.otherGroups[g] = (log.otherGroups[g]||0) + 1;
+        return;
+      }
+      if(marker){
+        let role;
+        if(/^coach/i.test(marker)) role = 'coaches';
+        else if(/^manager/i.test(marker)) role = 'tm';
+        else if(/^[MC]$/i.test(marker)) role = isTM ? 'tm' : isCoach ? 'coaches' : 'otherVols';   // older export format
+        else if(/^[A-Za-z ]{1,20}$/.test(marker) && !/guardian|parent|child/i.test(marker)) role = 'otherVols';  // e.g. Captain, Helper
+        else { log.unmatched[g] = (log.unmatched[g]||0) + 1; return; }
+        // Team staff: collect, one role per team (manager over coach), resolve home team after the loop.
+        const id = (map[base].find(x => x.g !== 'girl') || map[base][0]).id;
+        const prev = staffRole[id];
+        if(prev === 'tm' || prev === role) return;
+        staffRole[id] = role;
+        if(role === 'coaches') coachTeams.add(id);
+        return;
+      }
+      // Plain team name = player.
+      if(age !== null && age > 18){ log.adults++; return; }
+      map[base].forEach(({id, g: gf}) => {
+        const team = TEAMS.find(x => x.id === id);
+        let sex = gender || (/boys/i.test(team.name) ? 'boy' : /girls/i.test(team.name) ? 'girl' : null);
+        if(gf && gf !== sex) return;                 // U11 Mixed split on roll-up
+        if(done.has('p'+id)) return; done.add('p'+id);  // dual registration counted once per team
+        if(sex === 'girl') teams[id].girls++; else if(sex === 'boy') teams[id].boys++; else { teams[id].other++; log.noGender++; }
+        log.players++;
+      });
+    });
+
+    // Resolve the volunteer's home team.
+    const staffTeams = Object.keys(staffRole);
+    if(ov){
+      teams[ov.team][ov.role]++; log.staff++;
+      if(isFA || faCol) teams[ov.team].firstAid++;
+      log.overrides.push(`${ov.name} → ${TEAMS.find(x=>x.id===ov.team).name} (exception)`);
+      return;
+    }
+    if(!staffTeams.length) return;
+    let home = staffTeams[0], why = 'single team';
+    if(staffTeams.length > 1){
+      const kids = childTeams(r[cTeams]);
+      let cand = coachTeams.size ? staffTeams.filter(id => coachTeams.has(id)) : staffTeams;
+      why = coachTeams.size && cand.length < staffTeams.length ? 'coach role' : '';
+      const kidCand = cand.filter(id => kids.has(id));
+      if(kidCand.length){ cand = kidCand; why = (why ? why + ' + ' : '') + "child's team"; }
+      home = cand[0];
+      const flag = cand.length > 1;
+      log.multi.push(`${flag ? '⚠ ' : ''}${nameOf(r)}: ${staffTeams.map(id => TEAMS.find(x=>x.id===id).name + ' (' + ({tm:'Manager',coaches:'Coach',otherVols:'Other'})[staffRole[id]] + ')').join(', ')} → ${TEAMS.find(x=>x.id===home).name}${flag ? ' — no clear home team, set an exception' : ' [' + (why || 'first listed') + ']'}`);
+    }
+    const role = staffRole[home];
+    teams[home][role]++; log.staff++;
+    if(isFA || faCol) teams[home].firstAid++;
+  });
+
+  const list = o => Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `  ${v} × ${k}`);
+  const report = [
+    `Rows read: ${rows.length}`,
+    `Roll-up applied: ${rollup ? 'yes' : 'no'}`,
+    `Player registrations counted: ${log.players}  (gender not recorded, mixed teams: ${log.noGender})`,
+    cGender ? '' : 'NOTE: no Gender column in this export. Boys teams and U12 Girls are inferred; mixed-team players are counted under "not recorded". Re-export from Teamo with Gender and DoB included.',
+    `Team staff counted: ${log.staff}`,
+    `Adults listed as players (excluded): ${log.adults}`,
+    `Home-team exceptions applied: ${log.overrides.length ? log.overrides.join('; ') : 'none'}`,
+    '', 'Volunteers on more than one team (counted once, on the team shown):',
+    ...(log.multi.length ? log.multi.map(x => '  ' + x) : ['  none']),
+    '', 'Per team (boys / girls / other | team mgr / coaches / first aid / other vols):',
+    ...TEAMS.map(t => { const x = teams[t.id]; return `  ${t.name.padEnd(10)} ${x.boys} / ${x.girls} / ${x.other} | ${x.tm} / ${x.coaches} / ${x.firstAid} / ${x.otherVols}`; }),
+    '', 'Team entries with an unrecognised marker (excluded):', ...(list(log.unmatched).length ? list(log.unmatched) : ['  none']),
+    '', 'Other groups ignored (not age-grade teams):', ...list(log.otherGroups),
+  ].join('\n');
+  return {teams, report, volunteersFound: log.staff};
+}
+
+function download(text, filename, mime){
+  const blob = new Blob([text], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+/* ------------------------------------------------------------------ */
+el('nav').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  view = b.dataset.view; render();
+});
+(async () => { DATA = normalise(DEFAULT_DATA); await loadData(); render(); })();
+</script>
+</body>
+</html>
