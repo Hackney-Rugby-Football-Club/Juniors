@@ -143,6 +143,16 @@ const TEAMS = [
 ];
 const ACTIVE = TEAMS.filter(t => !t.dormant);
 
+// Volunteers on more than one age-grade team count once, on their HOME team. The importer picks it:
+//   1. a team where they hold a Coach role, else any team they are staff on;
+//   2. among those, a team their own child plays in (from Teamo's "Father of X (U10 Mixed)" text);
+//   3. if still more than one, the first listed, flagged in the import report.
+// Exceptions below override the rule. Matched on first + last name.
+const HOME_TEAM_EXCEPTIONS = [
+  {name:'Mary Impey', team:'u6', role:'tm', reason:'Club Safeguarding Officer; volunteers as U6 team manager only'},
+  {name:'Connor Linskey', team:'u7', role:'coaches', reason:'Coaches U7 and U11; home team set by Chair of Juniors'},
+];
+
 // Start-of-season default: Teamo export, August 2026 (memberData-1787222521408.csv),
 // rolled up one age grade. Players only — volunteers populate when the August file is imported.
 const DEFAULT_DATA = {
@@ -395,7 +405,7 @@ function renderRules(){
     <div class="card"><ul class="rules">
       <li><strong>Playing numbers at start of season</strong> — 5 points for a squad above 25, plus 1 point for every player above 25. Taken from the start-of-season Teamo export.</li>
       <li><strong>New players joined</strong> — U7 to U11: 1 point per boy, 5 points per girl. U12 and above: 3 points per boy, 5 points per girl. Measured as the increase in boys and girls registered on Teamo since the start-of-season export.</li>
-      <li><strong>Volunteers</strong> — 1 point per volunteer: anyone listed on the team in Teamo in any staff role (coach, manager or other). A person with more than one role on a team counts once.</li>
+      <li><strong>Volunteers</strong> — 1 point per volunteer: anyone listed on the team in Teamo in any staff role (coach, manager or other). Each person counts once, on their home team only: a team where they coach, preferring their own child's team. Exceptions are set by the Chair of Juniors.</li>
       <li><strong>% to target</strong> — current registered players divided by the age grade target. Girls % uses the girls target.</li>
     </ul>
     <p class="note" style="margin-bottom:0">Team bin checks, values points, committee member and club-day volunteer points are not scored in this version. New-player points use net change per team: a leaver offsets a joiner.</p></div>
@@ -529,6 +539,8 @@ async function readGrid(file){
 }
 
 const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+// Teamo team names from Nov 2026 carry school years: "U10/Y5 Mixed", "U12/Y6+Y7girls". Strip them.
+const teamKey = s => norm(String(s||'').replace(/\/\s*Y\d+(\s*\+\s*Y\d+)*/gi, ''));
 
 /* Teamo format (from the July 2026 export):
    - Teams/Groups is a comma-separated list of groups, followed by relationship text,
@@ -551,6 +563,19 @@ function cleanGroups(raw){
   return out.map(x => x.replace(/\s+/g,' ').trim()).filter(Boolean);
 }
 
+/* Teams of the person's own children, from relationship text such as "Father of X (U10 Mixed, U12girls)". */
+function childTeamsWith(map){
+  return raw => {
+    const out = new Set(), s = String(raw || '');
+    const start = s.search(/\b[A-Za-z-]+\s+of\s/i);
+    if(start < 0) return out;
+    (s.slice(start).match(/\(([^()]*)\)/g) || []).forEach(br => br.slice(1,-1).split(',').forEach(x => {
+      const k = teamKey(x); (map[k] || []).forEach(m => out.add(m.id));
+    }));
+    return out;
+  };
+}
+
 function parseTeamo(records, rollup){
   const {head, rows} = records;
   const col = re => head.find(h => re.test(h));
@@ -559,14 +584,21 @@ function parseTeamo(records, rollup){
   const cAge = col(/^age$/i);
   const cDob = col(/^(dob|date of birth)$/i);
   const cFA = col(/^first\s*aider$/i);
+  const cFirst = col(/^first\s*name$/i), cLast = col(/^(last\s*name|surname)$/i);
+  const nameOf = r => [cFirst ? r[cFirst] : '', cLast ? r[cLast] : ''].join(' ').trim();
+  const overrideFor = r => {
+    const n = norm((cFirst ? r[cFirst] : '') + (cLast ? r[cLast] : ''));
+    return n ? HOME_TEAM_EXCEPTIONS.find(o => norm(o.name) === n) : null;
+  };
 
   const map = {};
   TEAMS.forEach(t => (rollup ? t.prev : t.teamo).forEach(k => {
     const [name, g] = k.split(':'); (map[name] = map[name] || []).push({id:t.id, g: g || null});
   }));
 
+  const childTeams = childTeamsWith(map);
   const teams = {}; TEAMS.forEach(t => teams[t.id] = {boys:0,girls:0,other:0,tm:0,coaches:0,firstAid:0,otherVols:0});
-  const log = {players:0, staff:0, adults:0, noGender:0, unmatched:{}, otherGroups:{}};
+  const log = {players:0, staff:0, adults:0, noGender:0, unmatched:{}, otherGroups:{}, overrides:[], multi:[], officer:{}};
 
   const ageOf = r => {
     if(cAge && r[cAge] !== '' && !isNaN(+r[cAge])) return +r[cAge];
@@ -590,12 +622,13 @@ function parseTeamo(records, rollup){
     const names = new Set(groups.map(g => norm(g.replace(/\(.*$/, ''))));
     const isTM = names.has('teammanager'), isCoach = names.has('juniorcoaches'), isFA = names.has('firstaiders');
     const age = ageOf(r), gender = genderOf(r);
-    const done = new Set(), staffRole = {};
+    const done = new Set(), staffRole = {}, coachTeams = new Set();
+    const ov = overrideFor(r);
     const faCol = cFA ? /^(y|yes|true|1|x|first\s*aider)$/i.test(r[cFA]) : false;
 
     groups.forEach(g => {
       const m = g.match(/^(.*?)\s*\(([^)]*)\)?\s*$/);
-      const base = norm(m ? m[1] : g), marker = m ? m[2].trim() : '';
+      const base = teamKey(m ? m[1] : g), marker = m ? m[2].trim() : '';
       if(!map[base]){
         if(!CLUB_ROLE_GROUPS.has(base)) log.otherGroups[g] = (log.otherGroups[g]||0) + 1;
         return;
@@ -605,15 +638,16 @@ function parseTeamo(records, rollup){
         if(/^coach/i.test(marker)) role = 'coaches';
         else if(/^manager/i.test(marker)) role = 'tm';
         else if(/^[MC]$/i.test(marker)) role = isTM ? 'tm' : isCoach ? 'coaches' : 'otherVols';   // older export format
-        else if(/^[A-Za-z ]{1,20}$/.test(marker) && !/guardian|parent|child/i.test(marker)) role = 'otherVols';  // e.g. Captain, Helper
+        else if(/^(cso|club\s*chair|chair|president|treasurer|secretary|supporter)$/i.test(marker)){   // club officer or supporter access, not team volunteering
+          log.officer[marker] = (log.officer[marker]||0) + 1; return; }
+        else if(/^[A-Za-z ]{1,20}$/.test(marker) && !/guardian|parent|child/i.test(marker)) role = 'otherVols';  // e.g. Helper
         else { log.unmatched[g] = (log.unmatched[g]||0) + 1; return; }
-        // Team staff. One role per person per team (team manager takes precedence).
+        // Team staff: collect, one role per team (manager over coach), resolve home team after the loop.
         const id = (map[base].find(x => x.g !== 'girl') || map[base][0]).id;
         const prev = staffRole[id];
         if(prev === 'tm' || prev === role) return;
-        if(prev){ teams[id][prev]--; log.staff--; }
-        staffRole[id] = role; teams[id][role]++; log.staff++;
-        if((isFA || faCol) && !prev) teams[id].firstAid++;
+        staffRole[id] = role;
+        if(role === 'coaches') coachTeams.add(id);
         return;
       }
       // Plain team name = player.
@@ -627,6 +661,30 @@ function parseTeamo(records, rollup){
         log.players++;
       });
     });
+
+    // Resolve the volunteer's home team.
+    const staffTeams = Object.keys(staffRole);
+    if(ov){
+      teams[ov.team][ov.role]++; log.staff++;
+      if(isFA || faCol) teams[ov.team].firstAid++;
+      log.overrides.push(`${ov.name} → ${TEAMS.find(x=>x.id===ov.team).name} (exception)`);
+      return;
+    }
+    if(!staffTeams.length) return;
+    let home = staffTeams[0], why = 'single team';
+    if(staffTeams.length > 1){
+      const kids = childTeams(r[cTeams]);
+      let cand = coachTeams.size ? staffTeams.filter(id => coachTeams.has(id)) : staffTeams;
+      why = coachTeams.size && cand.length < staffTeams.length ? 'coach role' : '';
+      const kidCand = cand.filter(id => kids.has(id));
+      if(kidCand.length){ cand = kidCand; why = (why ? why + ' + ' : '') + "child's team"; }
+      home = cand[0];
+      const flag = cand.length > 1;
+      log.multi.push(`${flag ? '⚠ ' : ''}${nameOf(r)}: ${staffTeams.map(id => TEAMS.find(x=>x.id===id).name + ' (' + ({tm:'Manager',coaches:'Coach',otherVols:'Other'})[staffRole[id]] + ')').join(', ')} → ${TEAMS.find(x=>x.id===home).name}${flag ? ' — no clear home team, set an exception' : ' [' + (why || 'first listed') + ']'}`);
+    }
+    const role = staffRole[home];
+    teams[home][role]++; log.staff++;
+    if(isFA || faCol) teams[home].firstAid++;
   });
 
   const list = o => Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `  ${v} × ${k}`);
@@ -637,6 +695,10 @@ function parseTeamo(records, rollup){
     cGender ? '' : 'NOTE: no Gender column in this export. Boys teams and U12 Girls are inferred; mixed-team players are counted under "not recorded". Re-export from Teamo with Gender and DoB included.',
     `Team staff counted: ${log.staff}`,
     `Adults listed as players (excluded): ${log.adults}`,
+    `Home-team exceptions applied: ${log.overrides.length ? log.overrides.join('; ') : 'none'}`,
+    `Officer / supporter access on teams (not counted): ${Object.entries(log.officer).map(([k,v])=>v+' × '+k).join(', ') || 'none'}`,
+    '', 'Volunteers on more than one team (counted once, on the team shown):',
+    ...(log.multi.length ? log.multi.map(x => '  ' + x) : ['  none']),
     '', 'Per team (boys / girls / other | team mgr / coaches / first aid / other vols):',
     ...TEAMS.map(t => { const x = teams[t.id]; return `  ${t.name.padEnd(10)} ${x.boys} / ${x.girls} / ${x.other} | ${x.tm} / ${x.coaches} / ${x.firstAid} / ${x.otherVols}`; }),
     '', 'Team entries with an unrecognised marker (excluded):', ...(list(log.unmatched).length ? list(log.unmatched) : ['  none']),

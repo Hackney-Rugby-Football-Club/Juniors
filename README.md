@@ -40,13 +40,15 @@ Team bins, values points, committee member and club-day volunteer points are not
 ## Import rules (Teamo export format)
 
 - Staff markers `(Coach)` → coach, `(Manager)` → team manager; `First Aider` column → first aider.
+- Team names with school years (`U10/Y5 Mixed`, `U12/Y6+Y7girls`) are matched by stripping the `/Yn` part.
+- Club-officer and supporter markers on teams (`CSO`, `Club Chair`, `Supporter`) are not counted. Other unrecognised role markers count as other volunteers.
 - Player = a plain age-grade team name in Teams/Groups (e.g. `U14 Boys`), aged 18 or under.
 - Team staff = a team name with a `(M)` or `(C)` marker (e.g. `U14 Boys(M)`). Role from club groups:
   in `Team Manager` → team manager; else in `Junior Coaches` → coach; else other volunteer.
   In `First Aiders` → also counted as a first aider. One role per person per team.
 - Volunteers on more than one age-grade team count once, on their home team: a team where they coach, preferring their
   own child's team (from Teamo relationship text); otherwise the first listed, flagged in the import report.
-- Exceptions (`HOME_TEAM_EXCEPTIONS` in `index.html`) override the rule. Currently: Mary Impey → U6 team manager (CSO).
+- Exceptions (`HOME_TEAM_EXCEPTIONS` in `index.html`) override the rule. Currently: Mary Impey → U6 team manager (CSO); Connor Linskey → U7 coach.
 - Relationship text (`Father of … (U9 Mixed)`) and `- Club Teamo Admin` are ignored.
 - Dual registrations are counted once per team.
 - Roll-up (pre-season exports): U6→U7 … U10→U11, U11 Mixed boys→U12 Boys, U11 Mixed girls and U12girls→U12 Girls,

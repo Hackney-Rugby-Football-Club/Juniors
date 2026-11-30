@@ -124,5 +124,128 @@
       }
     }
   },
-  "current": null
+  "current": {
+    "source": "Teamo export memberData-1796044334095.csv (Theo Ziegler corrected to male, as amended in Teamo)",
+    "date": "2026-11-30",
+    "hasVolunteers": true,
+    "teams": {
+      "u6": {
+        "boys": 28,
+        "girls": 6,
+        "other": 0,
+        "tm": 2,
+        "coaches": 2,
+        "firstAid": 1,
+        "otherVols": 0
+      },
+      "u7": {
+        "boys": 29,
+        "girls": 7,
+        "other": 0,
+        "tm": 0,
+        "coaches": 2,
+        "firstAid": 1,
+        "otherVols": 0
+      },
+      "u8": {
+        "boys": 37,
+        "girls": 2,
+        "other": 0,
+        "tm": 1,
+        "coaches": 2,
+        "firstAid": 2,
+        "otherVols": 0
+      },
+      "u9": {
+        "boys": 20,
+        "girls": 4,
+        "other": 0,
+        "tm": 1,
+        "coaches": 2,
+        "firstAid": 3,
+        "otherVols": 0
+      },
+      "u10": {
+        "boys": 35,
+        "girls": 7,
+        "other": 0,
+        "tm": 1,
+        "coaches": 5,
+        "firstAid": 1,
+        "otherVols": 0
+      },
+      "u11": {
+        "boys": 32,
+        "girls": 8,
+        "other": 0,
+        "tm": 0,
+        "coaches": 4,
+        "firstAid": 0,
+        "otherVols": 0
+      },
+      "u12g": {
+        "boys": 0,
+        "girls": 19,
+        "other": 0,
+        "tm": 1,
+        "coaches": 2,
+        "firstAid": 0,
+        "otherVols": 0
+      },
+      "u12": {
+        "boys": 35,
+        "girls": 0,
+        "other": 0,
+        "tm": 1,
+        "coaches": 4,
+        "firstAid": 1,
+        "otherVols": 0
+      },
+      "u13": {
+        "boys": 27,
+        "girls": 0,
+        "other": 0,
+        "tm": 1,
+        "coaches": 5,
+        "firstAid": 2,
+        "otherVols": 0
+      },
+      "u14": {
+        "boys": 16,
+        "girls": 0,
+        "other": 0,
+        "tm": 0,
+        "coaches": 4,
+        "firstAid": 2,
+        "otherVols": 0
+      },
+      "u15": {
+        "boys": 31,
+        "girls": 0,
+        "other": 0,
+        "tm": 0,
+        "coaches": 2,
+        "firstAid": 1,
+        "otherVols": 0
+      },
+      "u16": {
+        "boys": 22,
+        "girls": 0,
+        "other": 0,
+        "tm": 1,
+        "coaches": 3,
+        "firstAid": 2,
+        "otherVols": 0
+      },
+      "colts": {
+        "boys": 0,
+        "girls": 0,
+        "other": 0,
+        "tm": 0,
+        "coaches": 0,
+        "firstAid": 0,
+        "otherVols": 0
+      }
+    }
+  }
 }
