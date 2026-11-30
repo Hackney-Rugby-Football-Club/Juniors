@@ -28,7 +28,7 @@ Never commit a Teamo CSV to this repository. It is public and the CSV contains p
 
 ## Scoring
 
-- **New player points** — U6–U11: 1 pt per new boy, 3 pts per new girl. U12+: 3 pts per new player.
+- **Net new player points** — U6–U11: 1 pt per new boy, 3 pts per new girl. U12+: 3 pts per new player.
   Net increase per team and gender since the start-of-season export.
 - **Volunteers** — 1 pt per volunteer with a staff role on the team in Teamo, counted once, on their home team.
 - **Coaching ratio** — 5 pts when players per coach meets the RFU recommended minimum adult:child ratio
