@@ -93,6 +93,24 @@
   table.compact th, table.compact td{padding:6px 7px;font-size:12.5px}
   table.compact thead th{font-size:10px;letter-spacing:.04em;white-space:normal;line-height:1.25}
   table.compact td.tname{white-space:nowrap}
+  /* Themed column groups on the Data tab: players (navy), player change (blue), volunteers (green), % to target (gold) */
+  table.themed thead tr.grp th.gp, table.themed thead tr:not(.grp) th.gp{background:#002060}
+  table.themed thead th.gc{background:#2F5597}
+  table.themed thead th.gv{background:#1E6B45}
+  table.themed thead th.gt{background:#9A6A00}
+  table.themed tbody td.gp{background:#EEF2FA}
+  table.themed tbody td.gc{background:#E1E9F7}
+  table.themed tbody td.gv{background:#EAF5EE}
+  table.themed tbody td.gt{background:#FDF5E2}
+  table.themed tbody tr:nth-child(even) td.gp{background:#E6EBF6}
+  table.themed tbody tr:nth-child(even) td.gc{background:#D8E2F3}
+  table.themed tbody tr:nth-child(even) td.gv{background:#E0F0E6}
+  table.themed tbody tr:nth-child(even) td.gt{background:#FAEED2}
+  table.themed .gs{border-left:3px solid #fff}
+  table.themed tbody .gs, table.themed tfoot .gs{border-left:3px solid #C9D2E0}
+  table.themed thead tr:not(.grp) th{vertical-align:bottom}
+  table.themed td.ok{color:var(--good)} table.themed td.gap{color:var(--red)}
+
 </style>
 </head>
 <body>
@@ -390,33 +408,47 @@ function squadTable(snap, withChange){
   const vc = (n, min) => !hv ? '—' : `<span class="${min && n<min?'gap':''}">${n}</span>`;
   const d = n => `<span class="${n<0?'gap':''}">${n>0?'+':''}${n}</span>`;
   const pct = (n, tg) => tg ? pctTxt(n/tg*100) : '—';
-  return `<div class="scroll"><table class="compact">
+  // Column definitions: [group, header (two lines with <br>), cell(row), footer, extra class fn]
+  const cols = [
+    ['gp','Boys',            r => r.x.boys,                              sum(r=>r.x.boys)],
+    ['gp','Girls',           r => r.x.girls,                             sum(r=>r.x.girls)],
+    ...(hasOther ? [['gp','Gender<br>n/k', r => r.x.other,              sum(r=>r.x.other)]] : []),
+    ['gp','Total',           r => `<b>${P(r.x)}</b>`,                    sum(r=>P(r.x))],
+    ['gp','Squad<br>target', r => r.t.target ?? '—',                     sum(r=>r.t.target||0)],
+    ...(withChange ? [
+    ['gc','Boys',            r => d(r.x.boys - r.f.start.boys),          d(sum(r=>r.x.boys-r.f.start.boys))],
+    ['gc','Girls',           r => d(r.x.girls - r.f.start.girls),        d(sum(r=>r.x.girls-r.f.start.girls))],
+    ['gc','Total',           r => `<b>${d(P(r.x) - r.f.startTotal)}</b>`, d(sum(r=>P(r.x)-r.f.startTotal))],
+    ] : []),
+    ['gv','Team<br>mgr',     r => vc(r.x.tm,1),                          hv?sum(r=>r.x.tm):'—'],
+    ['gv','Coaches',         r => vc(r.x.coaches,3),                     hv?sum(r=>r.x.coaches):'—'],
+    ['gv','First<br>aid',    r => vc(r.x.firstAid,0),                    hv?sum(r=>r.x.firstAid):'—'],
+    ['gv','Non-coaching<br>first aid', r => vc(r.x.faNonCoach||0,1),     hv?sum(r=>r.x.faNonCoach||0):'—'],
+    ['gv','Other',           r => vc(r.x.otherVols,0),                   hv?sum(r=>r.x.otherVols):'—'],
+    ['gv','Committee',       r => vc(r.x.committee||0,0),                hv?sum(r=>r.x.committee||0):'—'],
+    ['gv','Total<br>(unique)', r => `<b>${hv?volCount(r.x):'—'}</b>`,    hv?sum(r=>volCount(r.x)):'—'],
+    ['gv','Players<br>per coach', r => hv?ratio(P(r.x), r.x.coaches):'—', hv?ratio(sum(r=>P(r.x)), sum(r=>r.x.coaches)):'—',
+          r => hv && r.x.coaches && P(r.x)/r.x.coaches <= r.t.ratio ? 'ok' : hv ? 'gap' : ''],
+    ['gv','RFU<br>ratio',    r => '1:' + r.t.ratio,                      ''],
+    ['gt','Squad',           r => pct(P(r.x), r.t.target),               pct(sum(r=>r.t.target?P(r.x):0), sum(r=>r.t.target||0)),
+          r => r.t.target && P(r.x) >= r.t.target ? 'ok' : ''],
+    ['gt','Girls',           r => r.t.girlsTarget && r.x.boys + r.x.girls > 0 ? pct(r.x.girls, r.t.girlsTarget) : '—',
+                             pct(sum(r=>r.t.girlsTarget?r.x.girls:0), sum(r=>r.t.girlsTarget||0))],
+  ];
+  const groups = [
+    ['gp', 'Players'],
+    ...(withChange ? [['gc', 'Player change since Sept 2026']] : []),
+    ['gv', withChange ? 'Volunteers — current numbers' : 'Volunteers'],
+    ['gt', '% to target'],
+  ];
+  const start = (c, i) => i === 0 || cols[i-1][0] !== c[0] ? ' gs' : '';
+  return `<div class="scroll"><table class="compact themed">
     <thead>
-      <tr class="grp"><th></th><th colspan="${hasOther?5:4}">Players</th>${withChange?'<th colspan="3">Player change since Sept 2026</th>':''}<th colspan="9">${withChange ? 'Volunteers — current numbers' : 'Volunteers'}</th><th colspan="2">% to target</th></tr>
-      <tr>
-        <th>Team</th><th class="num">Boys</th><th class="num">Girls</th>${hasOther?'<th class="num">Gender n/k</th>':''}<th class="num">Total</th><th class="num">Target</th>${withChange?'<th class="num">Boys</th><th class="num">Girls</th><th class="num">Total</th>':''}
-        <th class="num">Team mgr</th><th class="num">Coaches</th><th class="num">First aid</th><th class="num">Non-coaching first aid</th><th class="num">Other</th><th class="num">Committee</th><th class="num">Total (unique)</th><th class="num">Players per coach</th><th class="num">RFU ratio</th>
-        <th class="num">Squad</th><th class="num">Girls</th>
-      </tr>
+      <tr class="grp"><th></th>${groups.map(([g, label]) => `<th class="${g} gs" colspan="${cols.filter(c => c[0] === g).length}">${label}</th>`).join('')}</tr>
+      <tr><th>Team</th>${cols.map((c,i) => `<th class="num ${c[0]}${start(c,i)}">${c[1]}</th>`).join('')}</tr>
     </thead>
-    <tbody>${rows.map(({t,f,x}) => `<tr>
-      <td class="tname">${esc(t.name)}</td>
-      <td class="num">${x.boys}</td><td class="num">${x.girls}</td>${hasOther?`<td class="num">${x.other}</td>`:''}
-      <td class="num"><b>${P(x)}</b></td><td class="num">${t.target ?? '—'}</td>${withChange?`<td class="num">${d(x.boys-f.start.boys)}</td><td class="num">${d(x.girls-f.start.girls)}</td><td class="num"><b>${d(P(x)-f.startTotal)}</b></td>`:''}
-      <td class="num">${vc(x.tm,1)}</td><td class="num">${vc(x.coaches,3)}</td><td class="num">${vc(x.firstAid,0)}</td><td class="num">${vc(x.faNonCoach||0,1)}</td><td class="num">${vc(x.otherVols,0)}</td><td class="num">${vc(x.committee||0,0)}</td>
-      <td class="num"><b>${hv?volCount(x):'—'}</b></td>
-      <td class="num ${hv && x.coaches && P(x)/x.coaches <= t.ratio ? 'ok' : hv ? 'gap' : ''}">${hv?ratio(P(x), x.coaches):'—'}</td><td class="num">1:${t.ratio}</td>
-      <td class="num ${t.target && P(x)>=t.target?'ok':''}">${pct(P(x), t.target)}</td>
-      <td class="num">${t.girlsTarget && x.boys + x.girls > 0 ? pct(x.girls, t.girlsTarget) : '—'}</td>
-    </tr>`).join('')}</tbody>
-    <tfoot><tr>
-      <td>Total</td><td class="num">${sum(r=>r.x.boys)}</td><td class="num">${sum(r=>r.x.girls)}</td>${hasOther?`<td class="num">${sum(r=>r.x.other)}</td>`:''}
-      <td class="num">${sum(r=>P(r.x))}</td><td class="num">${sum(r=>r.t.target||0)}</td>${withChange?`<td class="num">${d(sum(r=>r.x.boys-r.f.start.boys))}</td><td class="num">${d(sum(r=>r.x.girls-r.f.start.girls))}</td><td class="num">${d(sum(r=>P(r.x)-r.f.startTotal))}</td>`:''}
-      <td class="num">${hv?sum(r=>r.x.tm):'—'}</td><td class="num">${hv?sum(r=>r.x.coaches):'—'}</td><td class="num">${hv?sum(r=>r.x.firstAid):'—'}</td><td class="num">${hv?sum(r=>r.x.faNonCoach||0):'—'}</td><td class="num">${hv?sum(r=>r.x.otherVols):'—'}</td><td class="num">${hv?sum(r=>r.x.committee||0):'—'}</td>
-      <td class="num">${hv?sum(r=>volCount(r.x)):'—'}</td><td class="num">${hv?ratio(sum(r=>P(r.x)), sum(r=>r.x.coaches)):'—'}</td><td></td>
-      <td class="num">${pct(sum(r=>r.t.target?P(r.x):0), sum(r=>r.t.target||0))}</td>
-      <td class="num">${pct(sum(r=>r.t.girlsTarget?r.x.girls:0), sum(r=>r.t.girlsTarget||0))}</td>
-    </tr></tfoot>
+    <tbody>${rows.map(r => `<tr><td class="tname">${esc(r.t.name)}</td>${cols.map((c,i) => `<td class="num ${c[0]}${start(c,i)} ${c[4] ? c[4](r) : ''}">${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td>${cols.map((c,i) => `<td class="num ${c[0]}${start(c,i)}">${c[3]}</td>`).join('')}</tr></tfoot>
   </table></div>`;
 }
 
