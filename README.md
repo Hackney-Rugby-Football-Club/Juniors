@@ -1,4 +1,4 @@
-# Hackney RFC — Junior Team Points 2026/27
+# Hackney RFC Dashboard — Juniors 2026/27
 
 Live site: https://hackney-rugby-football-club.github.io/Juniors/
 
