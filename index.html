@@ -170,6 +170,7 @@ const ACTIVE = TEAMS.filter(t => !t.dormant);
 
 // Amendments to the scoring rules, newest first. Shown on the Scoring rules & data tab.
 const RULE_CHANGES = [
+  ['30/11/2026', 'Duplicate player records (same first name and date of birth on the same team) counted once.'],
   ['30/11/2026', 'Volunteer points limited to coaches and team managers (+1 each). Rules moved to the Team Table tab; tabs renamed Data and Targets.'],
   ['30/11/2026', 'New player points renamed Net new player points (net change in boys and girls per team since Sept 2026).'],
   ['30/11/2026', 'Where a volunteer or committee member has children in more than one team, the youngest age grade is their home team.'],
@@ -646,6 +647,7 @@ function parseTeamo(records, rollup){
   const cDob = col(/^(dob|date of birth)$/i);
   const cFA = col(/^first\s*aider$/i);
   const cFirst = col(/^first\s*name$/i), cLast = col(/^(last\s*name|surname)$/i);
+  const cRfu = col(/^(rfu|gms)\s*(id|no\.?|number)?$|^rfu\s*id/i);   // RFU ID, if included in the export
   const nameOf = r => [cFirst ? r[cFirst] : '', cLast ? r[cLast] : ''].join(' ').trim();
   const overrideFor = r => {
     const n = norm((cFirst ? r[cFirst] : '') + (cLast ? r[cLast] : ''));
@@ -658,8 +660,9 @@ function parseTeamo(records, rollup){
   }));
 
   const childTeams = childTeamsWith(map);
+  const seenPlayer = {};   // team id -> Set of first name + DoB, to skip duplicate Teamo records
   const teams = {}; TEAMS.forEach(t => teams[t.id] = {boys:0,girls:0,other:0,tm:0,coaches:0,firstAid:0,faNonCoach:0,otherVols:0,committee:0});
-  const log = {players:0, staff:0, adults:0, noGender:0, unmatched:{}, otherGroups:{}, overrides:[], multi:[], officer:{}, committee:[]};
+  const log = {players:0, staff:0, adults:0, noGender:0, unmatched:{}, otherGroups:{}, overrides:[], multi:[], officer:{}, committee:[], dupes:[]};
 
   const ageOf = r => {
     if(cAge && r[cAge] !== '' && !isNaN(+r[cAge])) return +r[cAge];
@@ -719,6 +722,14 @@ function parseTeamo(records, rollup){
         let sex = gender || (/boys/i.test(team.name) ? 'boy' : /girls/i.test(team.name) ? 'girl' : null);
         if(gf && gf !== sex) return;                 // U11 Mixed split on roll-up
         if(done.has('p'+id)) return; done.add('p'+id);  // dual registration counted once per team
+        const dob = cDob ? r[cDob] : '';
+        const rfu = cRfu ? String(r[cRfu]).trim() : '';
+        if(rfu || (dob && cFirst)){
+          const k = rfu ? 'rfu|' + rfu : norm(r[cFirst]) + '|' + dob;   // RFU ID when exported, else first name + DoB
+          const s = (seenPlayer[id] = seenPlayer[id] || new Set());
+          if(s.has(k)){ log.dupes.push(`${nameOf(r)} (${TEAMS.find(x=>x.id===id).name}, DoB ${dob})`); return; }
+          s.add(k);
+        }
         if(sex === 'girl') teams[id].girls++; else if(sex === 'boy') teams[id].boys++; else { teams[id].other++; log.noGender++; }
         log.players++;
       });
@@ -780,6 +791,7 @@ function parseTeamo(records, rollup){
     cGender ? '' : 'NOTE: no Gender column in this export. Boys teams and U12 Girls are inferred; mixed-team players are counted under "not recorded". Re-export from Teamo with Gender and DoB included.',
     `Team staff counted: ${log.staff}`,
     `Adults listed as players (excluded): ${log.adults}`,
+    `Duplicate player records skipped (same RFU ID, or same first name and DoB, on a team): ${log.dupes.length ? log.dupes.join('; ') : 'none'}`,
     `Home-team exceptions applied: ${log.overrides.length ? log.overrides.join('; ') : 'none'}`,
     `Officer / supporter access on teams (not counted): ${Object.entries(log.officer).map(([k,v])=>v+' × '+k).join(', ') || 'none'}`,
     '', 'Committee members (2 points to home team):', ...(log.committee.length ? log.committee.map(x => '  ' + x) : ['  none']),
