@@ -17,10 +17,10 @@ If `data.json` is absent, the page shows the built-in August 2026 start-of-seaso
 
 ## Updating the figures (Chair of Juniors)
 
-1. Export member data from Teamo as CSV.
+1. Export member data from Teamo (CSV or Excel).
 2. Open `https://hackney-rugby-football-club.github.io/Juniors/?admin` → **Rules & data**.
 3. Choose **Start of season** (August export, tick *Roll up one age grade*) or **Latest in-season export**.
-4. **Import Teamo CSV**. Check the import report — especially *Groups not matched to a team*.
+4. **Import Teamo file**. Check the import report — especially *Groups not matched to a team*.
 5. **Download data.json**, then upload it to this repository (Add file → Upload files → Commit).
 6. The site republishes within 1–2 minutes.
 
@@ -36,14 +36,17 @@ Never commit a Teamo CSV to this repository. It is public and the CSV contains p
 
 Team bins, values points, committee member and club-day volunteer points are not scored.
 
-## Import rules
+## Import rules (Teamo export format)
 
-- Player = a Teams/Groups entry that is exactly a team name, aged 18 or under.
-- Volunteer = a team name carrying a role marker (e.g. `U9 Mixed (Coach)`): manager → team manager,
-  coach → coach, first aid → first aider, anything else → other volunteer. A `First Aider` = Yes column
-  also counts the person as a first aider for their team.
-- Entries containing "of" (e.g. `Parent of …`) are ignored. Dual registrations are counted once per team.
+- Player = a plain age-grade team name in Teams/Groups (e.g. `U14 Boys`), aged 18 or under.
+- Team staff = a team name with a `(M)` or `(C)` marker (e.g. `U14 Boys(M)`). Role from club groups:
+  in `Team Manager` → team manager; else in `Junior Coaches` → coach; else other volunteer.
+  In `First Aiders` → also counted as a first aider. One role per person per team.
+- Relationship text (`Father of … (U9 Mixed)`) and `- Club Teamo Admin` are ignored.
+- Dual registrations are counted once per team.
 - Roll-up (pre-season exports): U6→U7 … U10→U11, U11 Mixed boys→U12 Boys, U11 Mixed girls and U12girls→U12 Girls,
   U12 Boys→U13 … U15→U16. Colts is dormant this season.
+
+Current baseline: players from the August 2026 export; volunteers from the 13 July 2026 export.
 
 Team targets and Teamo name mappings are in the `TEAMS` block at the top of the script in `index.html`.

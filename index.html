@@ -402,7 +402,7 @@ function adminPanel(){
   return `
     <h2>Administrator — import Teamo export</h2>
     <div class="card">
-      <p class="note">Import the Teamo member data CSV. Only aggregated counts per team are kept — no names or personal data.
+      <p class="note">Import the Teamo member data export (CSV or Excel). Only aggregated counts per team are kept — no names or personal data.
       Download <code>data.json</code> and upload it to the repository to publish to everyone.</p>
       <div class="row-actions">
         <label class="inline"><input type="radio" name="slot" value="baseline"> Start of season (August export)</label>
@@ -412,12 +412,12 @@ function adminPanel(){
         <label class="inline"><input type="checkbox" id="rollup"> Roll up one age grade (export taken before Teamo new-season setup)</label>
       </div>
       <div class="row-actions">
-        <button class="act" id="impCsv">Import Teamo CSV</button>
+        <button class="act" id="impCsv">Import Teamo file (CSV or Excel)</button>
         <button class="act ghost" id="expJson">Download data.json</button>
         <button class="act ghost" id="expCsv">Download ladder CSV</button>
         <button class="act danger" id="clearLocal">Discard local preview</button>
       </div>
-      <input type="file" id="file" accept=".csv,text/csv" style="display:none">
+      <input type="file" id="file" accept=".csv,.xlsx,.xls" style="display:none">
       <pre class="report" id="report" hidden></pre>
     </div>`;
 }
@@ -426,25 +426,23 @@ function wireAdmin(){
   const slotRadios = document.querySelectorAll('input[name=slot]');
   slotRadios.forEach(r => r.onchange = () => { el('rollup').checked = r.value === 'baseline' && r.checked; });
   el('impCsv').onclick = () => el('file').click();
-  el('file').onchange = e => {
+  el('file').onchange = async e => {
     const f = e.target.files[0]; if(!f) return;
     const slot = document.querySelector('input[name=slot]:checked').value;
-    const rd = new FileReader();
-    rd.onload = () => {
-      try{
-        const res = parseTeamo(rd.result, el('rollup').checked);
-        const snap = {source: `Teamo export ${f.name}${el('rollup').checked?' (rolled up one age grade)':''}`,
-                      date: new Date(f.lastModified || Date.now()).toISOString().slice(0,10),
-                      hasVolunteers: res.volunteersFound > 0, teams: res.teams};
-        const next = JSON.parse(JSON.stringify(DATA));
-        next[slot] = snap; next.updated = new Date().toISOString().slice(0,10);
-        DATA = normalise(next); localPreview = true;
-        try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(DATA)); }catch(err){}
-        render();
-        const rep = el('report'); rep.hidden = false; rep.textContent = res.report;
-      }catch(err){ alert('Import failed: ' + err.message); }
-    };
-    rd.readAsText(f);
+    const roll = el('rollup').checked;
+    try{
+      const res = parseTeamo(toRecords(await readGrid(f)), roll);
+      const snap = {source: `Teamo export ${f.name}${roll?' (rolled up one age grade)':''}`,
+                    date: new Date((f.name.match(/(\d{13})/)||[])[1] ? +f.name.match(/(\d{13})/)[1] : (f.lastModified || Date.now())).toISOString().slice(0,10),
+                    hasVolunteers: res.volunteersFound > 0, teams: res.teams};
+      const next = JSON.parse(JSON.stringify(DATA));
+      next[slot] = snap; next.updated = new Date().toISOString().slice(0,10);
+      DATA = normalise(next); localPreview = true;
+      try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(DATA)); }catch(err){}
+      render();
+      const rep = el('report'); rep.hidden = false; rep.textContent = res.report;
+    }catch(err){ alert('Import failed: ' + err.message); }
+    e.target.value = '';
   };
   el('expJson').onclick = () => download(JSON.stringify(DATA, null, 2), 'data.json', 'application/json');
   el('expCsv').onclick = () => {
@@ -464,7 +462,7 @@ function wireAdmin(){
 }
 
 /* CSV parser (handles quoted fields, embedded commas and newlines) */
-function parseCSV(text){
+function parseCSVRows(text){
   const rows = []; let row = [], f = '', q = false;
   text = text.replace(/^﻿/, '');
   for(let i = 0; i < text.length; i++){
@@ -480,46 +478,83 @@ function parseCSV(text){
     } else f += c;
   }
   if(f !== '' || row.length){ row.push(f); rows.push(row); }
-  const head = rows.shift().map(h => h.trim());
-  return {head, rows: rows.filter(r => r.some(v => v.trim() !== '')).map(r => Object.fromEntries(head.map((h,i)=>[h, (r[i]||'').trim()])))};
+  return rows;
+}
+
+/* Turn a grid of cells into records. The header row is the first row containing "Teams/Groups"
+   (Teamo Excel exports have a title row above it). */
+function toRecords(grid){
+  const hi = grid.findIndex(r => r.some(v => /^teams?\s*\/\s*groups?$/i.test(String(v ?? '').trim())));
+  if(hi < 0) throw new Error('No "Teams/Groups" column found. Is this a Teamo member data export?');
+  const head = grid[hi].map(h => String(h ?? '').trim());
+  const rows = grid.slice(hi + 1).filter(r => r.some(v => String(v ?? '').trim() !== ''))
+    .map(r => Object.fromEntries(head.map((h,i) => [h, String(r[i] ?? '').trim()])));
+  return {head, rows};
+}
+
+/* Excel support: SheetJS is loaded on demand, only when an .xlsx file is chosen. */
+function loadSheetJS(){
+  if(window.XLSX) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onload = ok; s.onerror = () => fail(new Error('Could not load the Excel reader. Save the file as CSV and import that instead.'));
+    document.head.appendChild(s);
+  });
+}
+async function readGrid(file){
+  if(/\.xlsx?$/i.test(file.name)){
+    await loadSheetJS();
+    const wb = XLSX.read(await file.arrayBuffer(), {type:'array', cellDates:false, raw:false});
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
+  }
+  return parseCSVRows(await file.text());
 }
 
 const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-const ROLE = [
-  {key:'tm',        re:/manager/i},
-  {key:'firstAid',  re:/first\s*aid/i},
-  {key:'coaches',   re:/coach/i},
-  {key:'otherVols', re:/volunteer|helper|assistant|admin|welfare|safeguard/i},
-];
 
-function parseTeamo(text, rollup){
-  const {head, rows} = parseCSV(text);
+/* Teamo format (from the July 2026 export):
+   - Teams/Groups is a comma-separated list of groups, followed by relationship text,
+     e.g. "U11 Mixed(M) Father of A Player (U11 Mixed)  - Club Teamo Admin".
+   - A player is listed on a team by its plain name: "U14 Boys".
+   - Team staff carry a marker: "U14 Boys(M)" or "(C)".
+   - The staff role comes from club-wide groups: "Team Manager", "Junior Coaches", "First Aiders". */
+function cleanGroups(raw){
+  let s = String(raw || '').replace(/-\s*Club Teamo Admin/gi, '');
+  // Relationship text ("Father of X (U9 Mixed)") always follows the person's own groups: cut from there.
+  const rel = s.search(/\b[A-Za-z-]+\s+of\s/i);
+  if(rel >= 0) s = s.slice(0, rel);
+  // Split on commas outside brackets.
+  const out = []; let cur = '', depth = 0;
+  for(const ch of s){
+    if(ch === '(') depth++; else if(ch === ')') depth = Math.max(0, depth - 1);
+    if(ch === ',' && depth === 0){ out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur);
+  return out.map(x => x.replace(/\s+/g,' ').trim()).filter(Boolean);
+}
+
+function parseTeamo(records, rollup){
+  const {head, rows} = records;
   const col = re => head.find(h => re.test(h));
-  const cTeams = col(/^teams?\s*\/?\s*groups?$/i) || col(/team|group/i);
-  const cGender = col(/gender|sex/i);
+  const cTeams = col(/^teams?\s*\/\s*groups?$/i);
+  const cGender = col(/^(gender|sex)$/i);
   const cAge = col(/^age$/i);
-  const cDob = col(/dob|date of birth|birth/i);
-  const cRole = col(/^(role|roles|member ?type|type|position)$/i);
-  const cFA = col(/first\s*aid/i);
-  if(!cTeams) throw new Error('No "Teams/Groups" column found. Columns: ' + head.join(', '));
+  const cDob = col(/^(dob|date of birth)$/i);
 
-  // lookup: normalised Teamo team -> [{id, gender filter}]
   const map = {};
   TEAMS.forEach(t => (rollup ? t.prev : t.teamo).forEach(k => {
     const [name, g] = k.split(':'); (map[name] = map[name] || []).push({id:t.id, g: g || null});
   }));
-  const knownNames = Object.keys(map).sort((a,b)=>b.length-a.length);
 
   const teams = {}; TEAMS.forEach(t => teams[t.id] = {boys:0,girls:0,other:0,tm:0,coaches:0,firstAid:0,otherVols:0});
-  const seen = new Set();
-  const log = {players:0, vols:0, skippedAdults:0, parentTokens:0, unknownTokens:{}, noGender:0, volunteersFound:0};
+  const log = {players:0, staff:0, adults:0, noGender:0, unmatched:{}, otherGroups:{}};
 
   const ageOf = r => {
-    if(cAge && r[cAge] && !isNaN(+r[cAge])) return +r[cAge];
+    if(cAge && r[cAge] !== '' && !isNaN(+r[cAge])) return +r[cAge];
     if(cDob && r[cDob]){
-      const m = r[cDob].match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/) || null;
-      let d = m ? new Date(+(m[3].length===2?'20'+m[3]:m[3]), +m[2]-1, +m[1]) : new Date(r[cDob]);
-      if(!isNaN(d)) return Math.floor((Date.now() - d) / 31557600000);
+      const m = r[cDob].match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+      if(m){ const d = new Date(+(m[3].length===2?'20'+m[3]:m[3]), +m[2]-1, +m[1]); return Math.floor((Date.now()-d)/31557600000); }
     }
     return null;
   };
@@ -529,54 +564,57 @@ function parseTeamo(text, rollup){
     if(/^(m|male|boy|man)$/.test(g)) return 'boy';
     return null;
   };
+  const CLUB_ROLE_GROUPS = new Set(['teammanager','juniorcoaches','firstaiders']);
 
-  rows.forEach((r, idx) => {
-    const raw = r[cTeams]; if(!raw) return;
+  rows.forEach(r => {
+    const groups = cleanGroups(r[cTeams]);
+    if(!groups.length) return;
+    const names = new Set(groups.map(g => norm(g.replace(/\(.*$/, ''))));
+    const isTM = names.has('teammanager'), isCoach = names.has('juniorcoaches'), isFA = names.has('firstaiders');
     const age = ageOf(r), gender = genderOf(r);
-    const roleCol = cRole ? r[cRole] : '';
-    const isFA = cFA ? /^(y|yes|true|1|x)$/i.test(r[cFA]) : false;
-    raw.split(/[,;|]/).map(s => s.trim()).filter(Boolean).forEach(tok => {
-      if(/\bof\b/i.test(tok)){ log.parentTokens++; return; }             // "Parent of ..." etc.
-      const n = norm(tok);
-      const base = knownNames.find(k => n.startsWith(k) || n.includes(k));
-      if(!base){ log.unknownTokens[tok] = (log.unknownTokens[tok]||0) + 1; return; }
-      const roleText = tok.replace(new RegExp('^.*?' + base.split('').join('\\s*'), 'i'), '') + ' ' + (n === base ? roleCol : '');
-      const role = ROLE.find(x => x.re.test(roleText.trim() ? roleText : '')) || (n !== base ? ROLE[3] : null);
-      // Volunteers on a split roll-up team (U11 Mixed) go to the boys side only, never twice.
-      const volTarget = (map[base].find(m => m.g !== 'girl') || map[base][0]).id;
-      map[base].forEach(({id, g}) => {
-        if(role){
-          if(id !== volTarget) return;
-          const key = 'v|' + idx + '|' + id + '|' + role.key; if(seen.has(key)) return; seen.add(key);
-          teams[id][role.key]++; log.vols++; log.volunteersFound++;
-          if(isFA && role.key !== 'firstAid'){ const k2 = 'v|'+idx+'|'+id+'|fa'; if(!seen.has(k2)){ seen.add(k2); teams[id].firstAid++; } }
-          return;
-        }
-        if(age !== null && age > 18){ log.skippedAdults++; return; }
-        if(g && gender && g !== gender) return;                          // U11 Mixed split on roll-up
-        if(g && !gender) return;
-        const key = 'p|' + idx + '|' + id; if(seen.has(key)) return; seen.add(key);  // dual registration
+    const done = new Set();
+
+    groups.forEach(g => {
+      const m = g.match(/^(.*?)\s*\(([^)]*)\)?\s*$/);
+      const base = norm(m ? m[1] : g), marker = m ? m[2].trim() : '';
+      if(!map[base]){
+        if(!CLUB_ROLE_GROUPS.has(base)) log.otherGroups[g] = (log.otherGroups[g]||0) + 1;
+        return;
+      }
+      if(marker){
+        if(!/^[MC]$/i.test(marker)){ log.unmatched[g] = (log.unmatched[g]||0) + 1; return; }
+        // Team staff. One role per person per team: team manager, else coach, else other volunteer.
+        const id = (map[base].find(x => x.g !== 'girl') || map[base][0]).id;
+        if(done.has('s'+id)) return; done.add('s'+id);
+        const role = isTM ? 'tm' : isCoach ? 'coaches' : 'otherVols';
+        teams[id][role]++; if(isFA) teams[id].firstAid++;
+        log.staff++;
+        return;
+      }
+      // Plain team name = player.
+      if(age !== null && age > 18){ log.adults++; return; }
+      map[base].forEach(({id, g: gf}) => {
+        if(gf && gf !== gender) return;                 // U11 Mixed split on roll-up
+        if(done.has('p'+id)) return; done.add('p'+id);  // dual registration counted once per team
         if(gender === 'girl') teams[id].girls++; else if(gender === 'boy') teams[id].boys++; else { teams[id].other++; log.noGender++; }
         log.players++;
       });
     });
   });
 
-  const unknown = Object.entries(log.unknownTokens).sort((a,b)=>b[1]-a[1]);
+  const list = o => Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `  ${v} × ${k}`);
   const report = [
     `Rows read: ${rows.length}`,
-    `Columns used: teams="${cTeams}", gender="${cGender||'—'}", age="${cAge||'—'}", dob="${cDob||'—'}", role="${cRole||'—'}", first aid="${cFA||'—'}"`,
     `Roll-up applied: ${rollup ? 'yes' : 'no'}`,
     `Player registrations counted: ${log.players}  (no gender recorded: ${log.noGender})`,
-    `Volunteer roles counted: ${log.vols}`,
-    `Adults on a team list without a role marker (excluded): ${log.skippedAdults}`,
-    `Parent/guardian entries ignored: ${log.parentTokens}`,
-    '', 'Per team (boys / girls / other | TM / coaches / first aid / other vols):',
+    `Team staff counted: ${log.staff}`,
+    `Adults listed as players (excluded): ${log.adults}`,
+    '', 'Per team (boys / girls / other | team mgr / coaches / first aid / other vols):',
     ...TEAMS.map(t => { const x = teams[t.id]; return `  ${t.name.padEnd(10)} ${x.boys} / ${x.girls} / ${x.other} | ${x.tm} / ${x.coaches} / ${x.firstAid} / ${x.otherVols}`; }),
-    '', unknown.length ? 'Groups not matched to a team (check these):' : 'All groups matched.',
-    ...unknown.slice(0,40).map(([k,v]) => `  ${v} × ${k}`),
+    '', 'Team entries with an unrecognised marker (excluded):', ...(list(log.unmatched).length ? list(log.unmatched) : ['  none']),
+    '', 'Other groups ignored (not age-grade teams):', ...list(log.otherGroups),
   ].join('\n');
-  return {teams, report, volunteersFound: log.volunteersFound};
+  return {teams, report, volunteersFound: log.staff};
 }
 
 function download(text, filename, mime){
