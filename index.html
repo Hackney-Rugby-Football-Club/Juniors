@@ -103,8 +103,8 @@
     <p class="values">INCLUSIVE &nbsp; FRIENDSHIP &nbsp; COMMUNITY &nbsp; RESPECT &nbsp; WELCOMING</p>
     <nav id="nav">
       <button data-view="ladder" aria-current="true">Team Table</button>
-      <button data-view="squads">Squads &amp; volunteers</button>
-      <button data-view="rules">Scoring rules &amp; data</button>
+      <button data-view="squads">Data</button>
+      <button data-view="rules">Targets</button>
     </nav>
   </div>
 </header>
@@ -147,6 +147,7 @@ const ACTIVE = TEAMS.filter(t => !t.dormant);
 
 // Amendments to the scoring rules, newest first. Shown on the Scoring rules & data tab.
 const RULE_CHANGES = [
+  ['30/11/2026', 'Volunteer points limited to coaches and team managers (+1 each). Rules moved to the Team Table tab; tabs renamed Data and Targets.'],
   ['30/11/2026', 'New player points renamed Net new player points (net change in boys and girls per team since Sept 2026).'],
   ['30/11/2026', 'Where a volunteer or committee member has children in more than one team, the youngest age grade is their home team.'],
   ['30/11/2026', 'Mary Impey counted as U7 team manager (her non-CSO role). Aileen Brennan\'s committee role not counted (no junior home team).'],
@@ -246,7 +247,7 @@ function teamFigures(t){
   const ratioNow = volSrc.coaches > 0 ? players(c) / volSrc.coaches : null;
   const pts = {
     recruits: t.band === 'minis' ? newBoys * 1 + newGirls * 3 : (newBoys + newGirls) * 3,
-    vols:     volKnown ? volCount(volSrc) : 0,
+    vols:     volKnown ? (volSrc.tm || 0) + (volSrc.coaches || 0) : 0,
     ratio:    volKnown && ratioNow !== null && ratioNow <= t.ratio ? 5 : 0,
     firstAid: volKnown && volSrc.faNonCoach > 0 ? 2 : 0,
     committee: volKnown ? 2 * (volSrc.committee || 0) : 0,
@@ -284,7 +285,7 @@ function asAt(){
 
 function renderBanner(){
   let h = '';
-  if(localPreview) h += `<div class="banner local"><b>Local preview.</b> This view shows an import held in this browser only. Download <code>data.json</code> from Scoring rules &amp; data and upload it to the repository to publish it.</div>`;
+  if(localPreview) h += `<div class="banner local"><b>Local preview.</b> This view shows an import held in this browser only. Download <code>data.json</code> from the Targets tab (?admin) and upload it to the repository to publish it.</div>`;
   el('banner').innerHTML = h;
   const s = DATA.current || DATA.baseline;
   el('lastUpdated').textContent = s.date ? 'LAST UPDATED ' + fmtDate(s.date).toUpperCase() : '';
@@ -313,20 +314,22 @@ function renderLadder(){
   const newAll = tot(r=>r.f.newBoys + r.f.newGirls);
 
   el('view').innerHTML = `
-    <div class="kpi">
-      <div><b>${nowAll}</b><span>Players now</span><small>Sept 2026: ${tot(r=>r.f.startTotal)}</small></div>
-      <div><b>${pctTxt(nowTargeted/target*100)}</b><span>Of combined target</span><small>${nowTargeted} / ${target}${nowTargeted!==nowAll?' · excl. teams without a target':''}</small></div>
-      <div><b>${girlsTarget ? pctTxt(girlsNow/girlsTarget*100) : '—'}</b><span>Of girls target</span><small>${girlsNow} / ${girlsTarget}${girlsMissing ? ` · excl. ${girlsMissing} team${girlsMissing>1?'s':''} without gender data` : ''}</small></div>
-      <div><b>${(nowAll - tot(r=>r.f.startTotal)) > 0 ? '+' : ''}${nowAll - tot(r=>r.f.startTotal)}</b><span>Player change</span><small>Since Sept 2026</small></div>
-    </div>
-    <p class="status">As at: ${asAt()}</p>
-
     <h2>Team Table</h2>
+    <div class="card">
+      <p style="margin:0 0 8px">The Team Table is based on the following criteria, with points allocated as follows:</p>
+      <ul class="rules">
+        <li><strong>Net new player points</strong> — Minis (U6–U11): +3 per girl, +1 per boy. Juniors (U12 and above): +3 per player. Net change in players registered on Teamo since Sept 2026.</li>
+        <li><strong>Volunteer points</strong> — +1 for each coach and team manager; +2 for a non-coaching first aider; +2 for each committee member.</li>
+        <li><strong>Coaching ratio points</strong> — +5 if the team meets the RFU recommended player-to-coach ratio. See the Data tab for each team's ratio.</li>
+      </ul>
+    </div>
     <div class="scroll"><table>
-      <thead><tr>
+      <thead>
+        <tr class="grp"><th colspan="2"></th><th colspan="6">Points scored</th><th></th></tr>
+        <tr>
         <th style="width:44px">#</th><th>Team</th>
-        <th class="num">Net new player points</th><th class="num">Volunteers</th><th class="num">Coaching ratio</th><th class="num">First aid</th><th class="num">Committee</th>
-        <th class="num">Total</th><th class="num">% to target</th>
+        <th class="num">Net new players</th><th class="num">Coaches and TMs</th><th class="num">1st aiders</th><th class="num">Committee members</th><th class="num">Coaching ratio</th>
+        <th class="num">Total</th><th class="num">% to target size of squad</th>
       </tr></thead>
       <tbody>${rows.map((r,i) => `
         <tr class="${i===0 && r.f.pts.total>0 ? 'lead':''}">
@@ -334,13 +337,22 @@ function renderLadder(){
           <td class="tname">${esc(r.t.name)}</td>
           <td class="num">${r.f.pts.recruits}</td>
           <td class="num">${r.f.volKnown ? r.f.pts.vols : '<span class="chip">pending</span>'}</td>
-          <td class="num" title="${r.f.ratioNow ? r.f.ratioNow.toFixed(1) + ' players per coach; target 1:' + r.t.ratio : 'no coaches'}">${r.f.pts.ratio}</td>
           <td class="num">${r.f.pts.firstAid}</td>
           <td class="num">${r.f.pts.committee}</td>
+          <td class="num" title="${r.f.ratioNow ? r.f.ratioNow.toFixed(1) + ' players per coach; target 1:' + r.t.ratio : 'no coaches'}">${r.f.pts.ratio}</td>
           <td class="num pts">${r.f.pts.total}</td>
-          <td class="num ${r.f.pct>=100?'ok':''}">${pctTxt(r.f.pct)}</td>
+          <td class="num ${r.f.pct>=100?'ok':''}">${r.t.target ? pctTxt(r.f.pct) : 'no target'}</td>
         </tr>`).join('')}</tbody>
     </table></div>
+    <p class="status">As at: ${asAt()}</p>
+
+    <h2>Squad position</h2>
+    <div class="kpi">
+      <div><b>${nowAll}</b><span>Players now</span><small>Sept 2026: ${tot(r=>r.f.startTotal)}</small></div>
+      <div><b>${pctTxt(nowTargeted/target*100)}</b><span>Of combined target</span><small>${nowTargeted} / ${target}${nowTargeted!==nowAll?' · excl. teams without a target':''}</small></div>
+      <div><b>${girlsTarget ? pctTxt(girlsNow/girlsTarget*100) : '—'}</b><span>Of girls target</span><small>${girlsNow} / ${girlsTarget}${girlsMissing ? ` · excl. ${girlsMissing} team${girlsMissing>1?'s':''} without gender data` : ''}</small></div>
+      <div><b>${(nowAll - tot(r=>r.f.startTotal)) > 0 ? '+' : ''}${nowAll - tot(r=>r.f.startTotal)}</b><span>Player change</span><small>Since Sept 2026</small></div>
+    </div>
 
     <h2>Changes since ${sinceLabel()}</h2>
     <p class="note">Player numbers only: start of season (${esc(fmtDate(DATA.baseline.date))}) against the latest Teamo export.</p>
@@ -421,39 +433,12 @@ function renderSquads(){
 /* ---------------- Rules and data ---------------- */
 function renderRules(){
   el('view').innerHTML = `
-    <h2>Scoring rules</h2>
-    <div class="card"><ul class="rules">
-      <li><strong>Net new player points</strong> — U6 to U11: 1 point per new boy, 3 points per new girl. U12 and above: 3 points per new player. Measured as the increase in boys and girls registered on Teamo since the start-of-season export.</li>
-      <li><strong>Volunteers</strong> — 1 point per volunteer: anyone listed on the team in Teamo in a staff role (coach, manager or other). Each person counts once, on their home team only.</li>
-      <li><strong>Coaching ratio</strong> — 5 points when players per coach meets the RFU recommended minimum adult-to-child ratio: 1:6 for U6–U7 (under 7), 1:8 for U8–U9 (aged 7–8), 1:10 for U10 and above (aged 9+). Source: RFU Safeguarding Policy.</li>
-      <li><strong>First aid</strong> — 2 points when the team has at least one first aider who is not one of its coaches.</li>
-      <li><strong>Committee</strong> — 2 points per committee member (Junior Committee, Senior Committee, Exec or Trustees), to their home team: the team they volunteer for, or if none, the team their child plays in (the youngest child's team if more than one). Committee members with neither are not counted.</li>
-      <li><strong>% to target</strong> — current registered players divided by the age grade target. Girls % uses the girls target.</li>
-    </ul>
-    <p class="note" style="margin-bottom:0">New-player points use net change per team and gender: a leaver offsets a joiner. Volunteer, ratio and first-aid points use the latest export.</p></div>
-
-    <h2>How volunteers are counted</h2>
-    <div class="card"><ul class="rules">
-      <li>A volunteer is anyone with a staff role on an age-grade team in Teamo: Coach, Manager or another team role.</li>
-      <li>Not counted: <strong>Supporter</strong>, <strong>CSO</strong> and <strong>Club Chair</strong> access on a team, and club-wide groups (Junior Coaches, Team Manager, committees) without a team role.</li>
-      <li>Each person counts once. Someone on more than one team counts on their <strong>home team</strong>: a team where they coach, preferring their own child's team; if still more than one, the youngest age grade.</li>
-      <li>Exceptions set by the Chair of Juniors:
-        <ul>${HOME_TEAM_EXCEPTIONS.map(o => `<li>${esc(o.name)} — ${o.noCommittee ? 'committee role not counted' : o.team ? esc(TEAMS.find(x=>x.id===o.team).name) + ' ' + ({tm:'team manager',coaches:'coach',otherVols:'volunteer'})[o.role] : 'not counted as a volunteer'}</li>`).join('')}</ul></li>
-      <li>First aiders come from the Teamo First Aider field. A non-coaching first aider is a first aider whose role on the team is not Coach.</li>
-    </ul></div>
-
-    <h2>Rule changes</h2>
-    <div class="scroll"><table>
-      <thead><tr><th style="width:130px">Date</th><th>Change</th></tr></thead>
-      <tbody>${RULE_CHANGES.map(c => `<tr><td class="num" style="text-align:left">${esc(c[0])}</td><td>${esc(c[1])}</td></tr>`).join('')}</tbody>
-    </table></div>
-
     <h2>Targets</h2>
     <div class="scroll"><table>
-      <thead><tr><th>Team</th><th class="num">Squad target</th><th class="num">Girls target</th><th class="num">Points per new boy / girl</th><th class="num">RFU ratio</th></tr></thead>
-      <tbody>${TEAMS.map(t=>`<tr><td class="tname">${esc(t.name)}${t.dormant?' <span class="chip">no team this season</span>':''}</td>
+      <thead><tr><th>Team</th><th class="num">Squad target</th><th class="num">Girls target</th><th class="num">RFU player-to-coach ratio</th></tr></thead>
+      <tbody>${TEAMS.filter(t => !t.dormant).map(t=>`<tr><td class="tname">${esc(t.name)}</td>
         <td class="num">${t.target ?? '—'}</td><td class="num">${t.girlsTarget ?? '—'}</td>
-        <td class="num">${t.dormant?'—':(t.band==='minis'?'1 / 3':'3 / 3')}</td><td class="num">1:${t.ratio}</td></tr>`).join('')}</tbody>
+        <td class="num">1:${t.ratio}</td></tr>`).join('')}</tbody>
     </table></div>
     <p class="status">Data: Teamo export ${esc(fmtDate((DATA.current || DATA.baseline).date))} · start of season ${esc(fmtDate(DATA.baseline.date))}${localPreview ? ' · LOCAL PREVIEW' : ''}</p>
     ${ADMIN ? adminPanel() : ''}`;

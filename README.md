@@ -9,7 +9,7 @@ There is no manual entry by team managers.
 
 | File | Purpose |
 |---|---|
-| `index.html` | Hackney RFC Dashboard: Team Table, Squads & volunteers, Scoring rules & data |
+| `index.html` | Hackney RFC Dashboard: Team Table (with scoring rules), Data, Targets |
 | `data.json` | Published figures (aggregated counts per team — no names or personal data) |
 | `team-points.html` | Redirect to `index.html` for old links |
 
@@ -18,7 +18,7 @@ If `data.json` is absent, the page shows the built-in August 2026 start-of-seaso
 ## Updating the figures (Chair of Juniors)
 
 1. Export member data from Teamo (CSV or Excel).
-2. Open `https://hackney-rugby-football-club.github.io/Juniors/?admin` → **Scoring rules & data**.
+2. Open `https://hackney-rugby-football-club.github.io/Juniors/?admin` → **Targets**.
 3. Choose **Start of season** (August export, tick *Roll up one age grade*) or **Latest in-season export**.
 4. **Import Teamo file**. Check the import report — especially *Groups not matched to a team*.
 5. **Download data.json**, then upload it to this repository (Add file → Upload files → Commit).
@@ -61,4 +61,4 @@ U6 Mixed is shown with no squad or girls target and is excluded from % to target
 
 Team targets and Teamo name mappings are in the `TEAMS` block at the top of the script in `index.html`.
 
-Rule amendments are logged in `RULE_CHANGES` in `index.html` and shown on the Scoring rules & data tab.
+Rule amendments are logged in `RULE_CHANGES` in `index.html` (not shown on the site).
