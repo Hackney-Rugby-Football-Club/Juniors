@@ -51,7 +51,7 @@ Never commit a Teamo CSV to this repository. It is public and the CSV contains p
   own child's team (from Teamo relationship text); otherwise the first listed, flagged in the import report.
 - Exceptions (`HOME_TEAM_EXCEPTIONS` in `index.html`) override the rule. Currently: Mary Impey → U7 team manager (non-CSO role); Connor Linskey → U7 coach; Alison Quinn → not counted; Aileen Brennan → committee role not counted.
 - Relationship text (`Father of … (U9 Mixed)`) and `- Club Teamo Admin` are ignored.
-- Dual registrations are counted once per team.
+- Girls registered to both U11 Mixed and U12 Girls count in U12 Girls only. Other dual registrations count once per team. Duplicate player records (same RFU ID if exported, otherwise same first name and DoB, on a team) are counted once.
 - Roll-up (pre-season exports): U6→U7 … U10→U11, U11 Mixed boys→U12 Boys, U11 Mixed girls and U12girls→U12 Girls,
   U12 Boys→U13 … U15→U16. Colts is dormant this season.
 
