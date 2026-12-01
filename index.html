@@ -158,7 +158,7 @@ const TEAMS = [
   {id:'u8',   name:'U8 Mixed',  band:'minis', ratio:8, target:30, girlsTarget:10, teamo:['u8mixed'],  prev:['u7mixed']},
   {id:'u9',   name:'U9 Mixed',  band:'minis', ratio:8, target:30, girlsTarget:10, teamo:['u9mixed'],  prev:['u8mixed']},
   {id:'u10',  name:'U10 Mixed', band:'minis', ratio:10, target:30, girlsTarget:10, teamo:['u10mixed'], prev:['u9mixed']},
-  {id:'u11',  name:'U11 Mixed', band:'minis', dualTo:'u12g', ratio:10, target:30, girlsTarget:10, teamo:['u11mixed'], prev:['u10mixed']},
+  {id:'u11',  name:'U11 Mixed', band:'minis', dualTo:'u12g', ratio:10, target:30, girlsTarget:null, teamo:['u11mixed'], prev:['u10mixed']},
   {id:'u12g', name:'U12 Girls', band:'youth', ratio:10, target:25, girlsTarget:25, teamo:['u12girls'], prev:['u12girls','u11mixed:girl']},
   {id:'u12',  name:'U12 Boys',  band:'youth', ratio:10, target:30, girlsTarget:null, teamo:['u12boys'], prev:['u11mixed:boy']},
   {id:'u13',  name:'U13 Boys',  band:'youth', ratio:10, target:30, girlsTarget:null, teamo:['u13boys'], prev:['u12boys']},
@@ -172,6 +172,7 @@ const ACTIVE = TEAMS.filter(t => !t.dormant);
 
 // Amendments to the scoring rules, newest first. Shown on the Scoring rules & data tab.
 const RULE_CHANGES = [
+  ['01/12/2026', 'U11 Mixed girls target removed; U11 girls play in U12 Girls.'],
   ['01/12/2026', 'Girls registered to both U11 Mixed and U12 Girls count in U12 Girls only.'],
   ['30/11/2026', 'Duplicate player records (same first name and date of birth on the same team) counted once.'],
   ['30/11/2026', 'Volunteer points limited to coaches and team managers (+1 each). Rules moved to the Team Table tab; tabs renamed Data and Targets.'],
